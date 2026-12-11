@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="version" content="2.0.1">
-<title>应收账款账龄生成小工具 v2.0.1</title>
+<meta name="version" content="2.0.2">
+<title>应收账款账龄生成小工具 v2.0.2</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2215%22 fill=%22%23346f5c%22/%3E%3Cpath d=%22M15 42h8V27h-8zm13 0h8V20h-8zm13 0h8V13h-8z%22 fill=%22white%22/%3E%3C/svg%3E">
 <script src="xlsx.full.min.js"></script>
 <script>var XLSXOriginal = XLSX;</script>
@@ -468,14 +468,23 @@ select:focus { outline: none; border-color: #538d70 !important; box-shadow: 0 0 
 }
 @media (max-width: 768px){.app{padding-top:12px}.app-header{margin-bottom:14px}.step-panel,#view-scene2 .step-panel{margin-bottom:14px}.home-topline{margin-bottom:18px}.home-intro{padding-bottom:22px}.home-choice{min-height:170px;padding:18px 20px}.home-notice{margin-top:18px}}
 
+
+#user-guide{margin:auto;padding:0;width:min(1040px,96vw);height:min(740px,90vh);max-width:96vw;max-height:90vh;border:1px solid #cbdad0;border-radius:14px;color:#223d31;background:white;box-shadow:0 16px 70px #152e2840}
+#user-guide::backdrop{background:#182f285e}#user-guide[open]{display:flex;flex-direction:column}#user-guide>header{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-bottom:1px solid #dce4df}#user-guide h1{font-size:21px}
+.guide-layout{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:0;flex:1}.guide-layout nav,.guide-layout article{overflow:auto;overscroll-behavior:contain}.guide-layout nav{padding:12px;background:#f6f9f7}.guide-group{--accent:#35705b;border-left:3px solid var(--accent);margin:6px 0 16px;padding-left:10px}.guide-group.g1{--accent:#37718a}.guide-group.g2{--accent:#816536}.guide-group.g3{--accent:#695981}.guide-group strong{display:block;font-size:16px;font-weight:750;color:var(--accent)}.guide-group button{display:block;margin:2px 0 0;padding:4px 5px 4px 14px;width:100%;text-align:left;background:transparent;border:0;border-radius:4px;cursor:pointer;color:#43574c;font:inherit;font-size:13px}.guide-group button:hover,.guide-group button[aria-current]{background:#e4ede7;color:#1b392b}.guide-layout article{padding:12px 24px 28px;font-size:14px;line-height:1.65}.guide-layout h2{margin:22px 0 6px;font-size:21px}.guide-layout h3{margin:14px 0 6px;font-size:17px}.guide-layout p,.guide-layout ol{margin:6px 0 10px}.guide-layout ol{padding-left:22px}.guide-table{overflow:auto}.guide-table table{width:100%;border-collapse:collapse}.guide-table td,.guide-table th{text-align:left;vertical-align:top;padding:7px;border:1px solid #dce4df;white-space:normal}.guide-table th{background:#edf5ef}.guide-layout section{scroll-margin-top:10px}
+@media(max-width:780px){.guide-layout{grid-template-columns:156px minmax(0,1fr)}.guide-layout article{padding:8px 12px}.guide-layout nav{padding:6px}}
+@media(max-width:520px){.guide-layout{display:flex;flex-direction:column}.guide-layout nav{max-height:26%;display:grid;grid-template-columns:1fr 1fr}.guide-group{margin:3px}.guide-layout article{flex:1}}
+
 </style>
 </head>
 <body>
+<dialog id="user-guide" aria-labelledby="guide-title"><header><h1 id="guide-title">使用说明</h1><button type="button" class="btn btn-secondary btn-sm" onclick="this.closest('dialog').close()">关闭说明</button></header><div class="guide-layout"><nav aria-label="说明目录"><div class="guide-group g0"><strong>准备资料</strong><button type="button" data-topic="guide-topic-1">选择方法与场景</button><button type="button" data-topic="guide-topic-2">先进先出法的客商匹配条件</button><button type="button" data-topic="guide-topic-3">整理导入文件</button></div><div class="guide-group g1"><strong>发票追溯法</strong><button type="button" data-topic="guide-topic-4">未清项余额明细</button><button type="button" data-topic="guide-topic-5">设置账龄区间</button></div><div class="guide-group g2"><strong>先进先出法</strong><button type="button" data-topic="guide-topic-6">没有上年账龄表</button><button type="button" data-topic="guide-topic-7">已有上年账龄表</button></div><div class="guide-group g3"><strong>生成与复核</strong><button type="button" data-topic="guide-topic-8">从文件预览到导出</button><button type="button" data-topic="guide-topic-9">怎样判断结果可用</button></div></nav><article tabindex="0"><p>先确定期末基准日，再看手头资料能否说明每笔余额是什么时候形成的。能取得企业期末账龄表时，优先核对企业提供的账龄表。需要自行归集或推算时，按下表选择首页入口。PBC 指企业提供的原始资料。</p><h2>准备资料</h2><section id="guide-topic-1"><h3 tabindex="-1">选择方法与场景</h3><div class="guide-table"><table><thead><tr><th scope="col">手头的资料</th><th scope="col">程序中的选择</th><th scope="col">可以生成的账龄</th></tr></thead><tbody><tr><td>基准日仍未结清的逐笔余额，能追溯到凭证录账日期</td><td>发票追溯法</td><td>按实际年数或自定义天数</td></tr><tr><td>没有上年账龄表，有连续三个期间的客户余额和发生额</td><td>先进先出法 → 没有上年账龄表</td><td>按年</td></tr><tr><td>有上一期末客户账龄表，还有本期余额和发生额</td><td>先进先出法 → 已有上年账龄表</td><td>按年。另有带凭证日期的本期明细账时，也可按天</td></tr></tbody></table></div></section><section id="guide-topic-2"><h3 tabindex="-1">先进先出法的客商匹配条件</h3><p><strong>凡使用应收账款明细账，每笔发生额都必须能通过客商编码或客商名称，找到余额清单中对应的客户。使用上年账龄表时，该表也要采用同一套客户标识。</strong> 优先选各表都有的客户编码，保留前导零。按名称匹配时，核对全称、更名和重名，确保一个名称只指向一个客户。</p><p>例如，余额清单只有编码 0007，明细账只有“甲公司”，两份表没有可直接匹配的共同字段。先向企业索取客户主数据对照表，核实后在源表副本补齐同一列，再导入。若序时账只有日期、摘要和金额，要求重新导出带客户辅助核算字段的明细，或取得能唯一对应到客户的资料。无法建立对应关系时，不能据此推算客户账龄。摘要中的客户简称、模糊匹配提示和总金额相等，都不足以确认款项归属。</p><p>同一客户有多个应收科目时，在所有参与匹配的文件中保留并映射完整的科目编码，每行都要有值。甲公司的 2201 与 2202 应得到两行，各自冲销和核对。若采用辅助核算余额表，各期仍须按客户列示。只有科目总额的总账余额表无法替代客户明细。</p></section><section id="guide-topic-3"><h3 tabindex="-1">整理导入文件</h3><p>每份资料单独保存为 Excel 或 CSV。Excel 将数据放在第一张工作表，第一行用单行列名。去掉标题行、小计和合计行，避免重复计算。各份资料采用同一主体、币种、金额单位、科目范围和截止日。余额表和上年账龄表按“客商”或“客商 + 科目”每组一行，明细账保留逐笔记录。</p></section><h2>发票追溯法</h2><section id="guide-topic-4"><h3 tabindex="-1">未清项余额明细</h3><p>只导入一份截至基准日的未清项余额明细。每行填该笔凭证尚未结清的人民币余额。例如一笔 100 元的应收款已收回 70 元，这一行应填 30 元。导入前，将全部未清项合计与同一范围的应收账款期末余额核对。</p><div class="guide-table"><table><thead><tr><th scope="col">字段</th><th scope="col">填写要求</th></tr></thead><tbody><tr><td>客商编码、客商名称</td><td>至少有一列覆盖全部明细行，也可两列都填</td></tr><tr><td>凭证号、凭证录账日期</td><td>每行必填，按录账日期计算账龄。晚于基准日的记录会阻止生成</td></tr><tr><td>人民币期末余额</td><td>每行必填，使用可计算的金额，不能用原币发生额或发票票面金额代替</td></tr><tr><td>发票号、科目编码</td><td>发票号可空。映射科目编码后，该列每行都须有值</td></tr></tbody></table></div></section><section id="guide-topic-5"><h3 tabindex="-1">设置账龄区间</h3><p>选择基准日和分段方式。按年拆分时，以基准日往前推整年为界。例如基准日为 2026-03-31，2025-03-31 录账的余额恰满一年，归入“1–2年”，2025-04-01 录账的归入“1年以内”。按天拆分时输入递增的天数上限，如 30、90。恰好 30 天归在第一组，第 31 天进入第二组。</p><p>导入文件并确认字段映射，点击“生成账龄表”。在导出的工作表中核对客户汇总，再用下方的未清项明细追查具体凭证。</p></section><h2>先进先出法</h2><section id="guide-topic-6"><h3 tabindex="-1">没有上年账龄表</h3><p>选择“没有上年账龄表”，按年拆分。资料须覆盖基准日向前的三个连续年度期间。下表以 2026-12-31 为基准日，其他基准日以页面显示的起止日期为准。</p><div class="guide-table"><table><thead><tr><th scope="col">资料类型</th><th scope="col">应导入的文件</th><th scope="col">每份资料的内容</th></tr></thead><tbody><tr><td>辅助核算余额表</td><td>2024、2025、2026 三个期间各一份，共 3 份</td><td>客商标识、期初余额、借方发生额、贷方发生额、期末余额。已有客户级发生额，无须另交明细账</td></tr><tr><td>客商余额清单 + 明细账</td><td>2023 至 2026 年末的余额清单各一份，另加 2024 至 2026 年各期明细账，共 7 份</td><td>清单列客商标识和期末余额。明细账列共同客商标识及借、贷发生额。最早一份清单用于确定首期期初余额</td></tr></tbody></table></div><p>导入后，将每份文件分配到对应的期间和资料类型，逐份检查预览。若明细只有一个发生额字段，应逐笔采用“借正贷负”。单个期间的借贷净变化无法还原借贷双方发生额。</p></section><section id="guide-topic-7"><h3 tabindex="-1">已有上年账龄表</h3><p>选择“已有上年账龄表”，先上传<strong>上一期末账龄表</strong>。该表应列客商标识、期末余额和各账龄区间金额。逐户核对各区间合计等于该户期末余额，并与本期期初衔接。再按下表导入本期资料，无须补交上年或上上年的明细账。</p><div class="guide-table"><table><thead><tr><th scope="col">分段方式</th><th scope="col">上年账龄表之外的本期 PBC</th><th scope="col">关键条件</th></tr></thead><tbody><tr><td>按年 · 辅助核算余额表</td><td>一份本期客户辅助核算余额表</td><td>列期初余额、借方发生额、贷方发生额、期末余额，并能逐户对应上年账龄表</td></tr><tr><td>按年 · 客商余额清单 + 明细账</td><td>一份期末客户余额清单和一份本期明细账</td><td>清单列期末余额。明细逐笔列共同客商标识、借方和贷方，或列借正贷负的发生额</td></tr><tr><td>按天 · 客商余额清单 + 明细账</td><td>一份期末客户余额清单和一份带凭证日期的本期明细账</td><td>除客商和金额外，每笔须有有效的本期凭证日期。只汇总到全年无法判断本期借方发生在哪个天数区间</td></tr></tbody></table></div><p>按年时，上年账龄表应能对应“1年以内、1–2年、2–3年、3年以上”。按天时，先按上年账龄表设置天数区间，并核对每列映射。上年资料只保留了区间总额，程序按区间代表天数向后滚动 365 天估算。本期新增借方按凭证日期分组，贷方优先冲销最老的余额。因此，按天滚动的历史部分仍是估算值。</p></section><h2>生成与复核</h2><section id="guide-topic-8"><h3 tabindex="-1">从文件预览到导出</h3><ol><li>选择方法、资料类型和基准日，按页面列出的期间准备文件。</li><li>导入后逐份核对字段映射和前几行预览，重点看客商、科目、借贷方向和日期。资料有多个科目时，确认各表的科目编码均已映射。</li><li>点击“生成账龄表”，先看异常和未匹配客户，再逐户检查期初、发生额、期末及账龄合计。</li><li>点击“导出为Excel”，选择保存位置。先进先出法在一个工作表中分段列示来源数据和推算结果，具体分段随场景变化。</li></ol></section><section id="guide-topic-9"><h3 tabindex="-1">怎样判断结果可用</h3><p>按客商及科目核对“期初余额 + 借方发生额 − 贷方发生额 = 期末余额”，再核对账龄合计与账面期末余额。发现新客户、负数、超额回款或差异时，回查原账，尤其要区分真正新增的客户和因名称变化而未匹配的老客户。</p><p>先进先出法假设回款先冲销最早的欠款。若企业实际按发票或订单指定核销，账龄合计即使与账面完全一致，各区间也可能失真。能取得未清项明细时，使用发票追溯法并核对凭证日期。</p></section></article></div></dialog>
 
 <div class="version-log-overlay" id="version-log-overlay" onclick="if(event.target===this)closeVersionLog()">
   <div class="version-log-modal">
     <button class="version-log-close" onclick="closeVersionLog()">×</button>
     <h2>版本更新日志</h2>
+    <div class="version-entry"><div class="version-entry-header"><span class="version-entry-badge v1-0">v2.0.2</span><span class="version-entry-date">2026-12-11</span></div><ul class="version-entry-list"><li>提供离线使用说明，列明各场景所需资料、客商匹配条件及结果复核方法。</li></ul></div>
     <div class="version-entry">
       <div class="version-entry-header"><span class="version-entry-badge v1-0">v2.0.1</span><span class="version-entry-date">2026-10-31</span></div>
       <ul class="version-entry-list"><li>调整首页、选择页面和数据导入页面的纵向布局，减少滚动。</li></ul>
@@ -587,15 +596,15 @@ select:focus { outline: none; border-color: #538d70 !important; box-shadow: 0 0 
 <!-- ==================== View: Home ==================== -->
 <div id="view-home" class="view active">
   <main class="home-layout">
-    <div class="home-topline"><span class="home-brand"><span class="brand-mark">账</span> 财务分析工具</span><button class="btn btn-text" onclick="openVersionLog()">版本记录 <span aria-hidden="true">↗</span></button></div>
+    <div class="home-topline"><span class="home-brand"><span class="brand-mark">账</span> 财务分析工具</span><div><button type="button" class="btn btn-secondary btn-sm" onclick="openUserGuide()">使用说明</button> <button class="btn btn-text" onclick="openVersionLog()">版本记录</button></div></div>
     <section class="home-intro">
-      <div class="home-intro-copy"><div class="eyebrow"><span></span> ACCOUNTS RECEIVABLE · AGING</div><h1>应收账款<br><em>账龄推算</em></h1><p>根据现有资料，选择发票追溯或先进先出法，生成应收账款账龄表。</p><div class="home-meta"><span>发票追溯 · 先进先出</span><span>支持 Excel 导出</span><span>v2.0.1</span></div></div>
+      <div class="home-intro-copy"><div class="eyebrow"><span></span> ACCOUNTS RECEIVABLE · AGING</div><h1>应收账款<br><em>账龄推算</em></h1><p>根据现有资料，选择发票追溯或先进先出法，生成应收账款账龄表。</p><div class="home-meta"><span>发票追溯 · 先进先出</span><span>支持 Excel 导出</span><span>v2.0.2</span></div></div>
       <div class="hero-graphic" aria-hidden="true"><div class="graphic-label">账龄分布 <span>AGING OVERVIEW</span></div><div class="graphic-line"><span>1年以内</span><i style="--bar:82%"></i></div><div class="graphic-line"><span>1–2年</span><i style="--bar:58%"></i></div><div class="graphic-line"><span>2–3年</span><i style="--bar:34%"></i></div><div class="graphic-line"><span>3年以上</span><i style="--bar:17%"></i></div><div class="graphic-foot">账龄分析 <span>按来源选择计算方式</span></div></div>
     </section>
     <section class="home-choices" aria-labelledby="choice-title"><div class="section-head"><div><span class="section-kicker">选择推算方式</span><h2 id="choice-title">从现有资料开始</h2></div><p>根据手头资料，选择适合的推算路径。</p></div>
       <div class="home-choice-grid">
-        <button class="home-choice" onclick="switchView('invoice');invoiceInit()"><span class="choice-index">01 <span>明细追溯</span></span><span class="choice-title">发票追溯法</span><span class="choice-desc">根据凭证录账日期，将未清项目的人民币期末余额归入对应账龄区间。</span><span class="choice-details">上传未清项余额明细</span><span class="choice-cta">进入发票追溯法 <b aria-hidden="true">↗</b></span></button>
-        <button class="home-choice" onclick="switchView('fifo')"><span class="choice-index">02 <span>余额推算</span></span><span class="choice-title">先进先出法</span><span class="choice-desc">根据余额和发生额，按先进先出原则滚动推算账龄。</span><span class="choice-details">从零推算，或使用上年账龄表</span><span class="choice-cta">进入先进先出法 <b aria-hidden="true">↗</b></span></button>
+        <button class="home-choice" onclick="switchView('invoice');invoiceInit()"><span class="choice-index">01 <span>明细追溯</span></span><span class="choice-title">发票追溯法</span><span class="choice-desc">根据凭证录账日期，将未清项目的人民币期末余额归入对应账龄区间。</span><span class="choice-details">上传未清项余额明细</span><span class="choice-cta">进入发票追溯法</span></button>
+        <button class="home-choice" onclick="switchView('fifo')"><span class="choice-index">02 <span>余额推算</span></span><span class="choice-title">先进先出法</span><span class="choice-desc">根据余额和发生额，按先进先出原则滚动推算账龄。</span><span class="choice-details">从零推算，或使用上年账龄表</span><span class="choice-cta">进入先进先出法</span></button>
       </div>
     </section>
     <section class="home-notice"><div class="notice-heading"><span>!</span><h2>使用前请注意</h2></div><div><p>能够获取账龄表 PBC 时，请以 PBC 为准；本工具用于无法获取时的替代推算。</p><p>使用先进先出法时，若企业按订单维度确认应收账款并结算清账（如部分 SAP 系统），推算可能不适用，结果可能严重失实。</p></div></section>
@@ -603,14 +612,14 @@ select:focus { outline: none; border-color: #538d70 !important; box-shadow: 0 0 
 </div>
 
 <div id="view-fifo" class="view">
-  <header class="glass app-header"><h1>先进先出法</h1><button class="btn btn-secondary btn-sm" onclick="switchView('home')">返回主页</button></header>
-  <section class="glass step-panel"><h2>选择推算场景</h2><p class="step-desc">根据是否已有上年账龄表，选择推算路径。</p><div class="home-choice-grid">
-        <button class="home-choice" onclick="switchView('main')"><span class="choice-index">01 <span>从零推算</span></span><span class="choice-title">没有上年账龄表</span><span class="choice-desc">使用连续三个期间的余额及发生额，从零开始推算账龄。</span><span class="choice-details">辅助核算余额表，或余额清单 + 明细账</span><span class="choice-cta">进入场景一 <b aria-hidden="true">↗</b></span></button>
-        <button class="home-choice" onclick="switchView('scene2')"><span class="choice-index">02 <span>账龄滚动</span></span><span class="choice-title">已有上年账龄表</span><span class="choice-desc">基于上一期末账龄表，结合本期资料滚动推算。</span><span class="choice-details">上年账龄表 + 本期余额及发生额</span><span class="choice-cta">进入场景二 <b aria-hidden="true">↗</b></span></button>
+  <header class="glass app-header"><h1>先进先出法</h1><div><button type="button" class="btn btn-secondary btn-sm" onclick="openUserGuide('guide-topic-2')">使用说明</button> <button class="btn btn-secondary btn-sm" onclick="switchView('home')">返回主页</button></div></header>
+  <section class="glass step-panel"><h2>选择推算场景</h2><p class="step-desc"><strong>明细账匹配条件</strong>　使用明细账时，每笔须有能与余额清单、上年账龄表（如有）对应的客商编码或名称。缺少共同标识时，请先补齐资料。</p><p class="step-desc">根据是否已有上年账龄表，选择推算路径。</p><div class="home-choice-grid">
+        <button class="home-choice" onclick="switchView('main')"><span class="choice-index">01 <span>从零推算</span></span><span class="choice-title">没有上年账龄表</span><span class="choice-desc">使用连续三个期间的余额及发生额，从零开始推算账龄。</span><span class="choice-details">辅助核算余额表，或余额清单 + 明细账</span><span class="choice-cta">进入场景一</span></button>
+        <button class="home-choice" onclick="switchView('scene2')"><span class="choice-index">02 <span>账龄滚动</span></span><span class="choice-title">已有上年账龄表</span><span class="choice-desc">基于上一期末账龄表，结合本期资料滚动推算。</span><span class="choice-details">上年账龄表 + 本期余额及发生额</span><span class="choice-cta">进入场景二</span></button>
 </div></section>
 </div>
 <div id="view-invoice" class="view">
-  <header class="glass app-header"><h1>发票追溯法</h1><button class="btn btn-secondary btn-sm" onclick="switchView('home')">返回主页</button></header>
+  <header class="glass app-header"><h1>发票追溯法</h1><div><button type="button" class="btn btn-secondary btn-sm" onclick="openUserGuide('guide-topic-4')">使用说明</button> <button class="btn btn-secondary btn-sm" onclick="switchView('home')">返回主页</button></div></header>
   <section class="glass step-panel">
     <h2>设置账龄区间</h2><p class="step-desc">按凭证录账日期与基准日之间的时间，将每笔未清余额分配至对应账龄区间。</p>
     <div class="method-options"><div class="method-card selected" id="inv-method-year" onclick="invoiceSelectMethod('year')"><h3>按年拆分</h3><p>按距基准日的实际年数划分：1年以内、1–2年、2–3年、3年以上。</p></div><div class="method-card" id="inv-method-day" onclick="invoiceSelectMethod('day')"><h3>按天拆分</h3><p>自定义天数阈值，按实际相差天数分组。</p></div></div>
@@ -624,7 +633,7 @@ select:focus { outline: none; border-color: #538d70 !important; box-shadow: 0 0 
   <div class="step-nav"><button class="btn btn-secondary" onclick="switchView('home')">返回主页</button><button class="btn btn-primary btn-large" onclick="invoiceGenerate()">生成账龄表</button></div>
 </div>
 <div id="view-invoice-results" class="view">
-  <header class="glass app-header"><h1>发票追溯法 · 账龄结果</h1><button class="btn btn-secondary btn-sm" onclick="switchView('home')">返回主页</button></header>
+  <header class="glass app-header"><h1>发票追溯法 · 账龄结果</h1><div><button type="button" class="btn btn-secondary btn-sm" onclick="openUserGuide('guide-topic-8')">使用说明</button> <button class="btn btn-secondary btn-sm" onclick="switchView('home')">返回主页</button></div></header>
   <div class="glass results-panel"><div class="panel-header"><h2>客商账龄汇总</h2><input type="text" id="inv-search" placeholder="搜索客商或科目编码..." oninput="invoiceRenderResults()"></div><div class="table-container"><table id="inv-results-table" class="invoice-table"></table></div></div>
   <div class="glass" style="padding:14px 24px;margin-bottom:20px"><div class="summary-grid" id="inv-summary"></div><div id="inv-reconciliation"></div></div>
   <div class="action-bar"><button class="btn btn-secondary btn-large" onclick="switchView('invoice')">返回修改</button><button class="btn btn-success btn-large" onclick="invoiceExport()">导出为Excel</button></div>
@@ -745,7 +754,7 @@ select:focus { outline: none; border-color: #538d70 !important; box-shadow: 0 0 
   <header class="glass app-header">
     <h1>应收账款账龄生成小工具</h1>
     <div style="display:flex;gap:8px">
-      <button class="btn btn-secondary btn-sm" onclick="switchView('logic')">查看逻辑说明</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="openUserGuide('guide-topic-6')">使用说明</button><button class="btn btn-secondary btn-sm" onclick="switchView('logic')">查看逻辑说明</button>
       <button class="btn btn-secondary btn-sm" onclick="switchView('home')">返回主页</button>
     </div>
   </header>
@@ -888,7 +897,7 @@ select:focus { outline: none; border-color: #538d70 !important; box-shadow: 0 0 
   <header class="glass app-header">
     <h1>应收账款账龄生成小工具</h1>
     <div style="display:flex;gap:8px">
-      <button class="btn btn-secondary btn-sm" onclick="switchView('scene2-logic')">查看逻辑说明</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="openUserGuide('guide-topic-7')">使用说明</button><button class="btn btn-secondary btn-sm" onclick="switchView('scene2-logic')">查看逻辑说明</button>
       <button class="btn btn-secondary btn-sm" onclick="switchView('home')">返回主页</button>
     </div>
   </header>
@@ -4105,5 +4114,20 @@ function s2ExportToExcel() { if (s2.results && s2.rawCustomers && s2.rawCustomer
 document.addEventListener('DOMContentLoaded', init);
 </script>
 <script src="invoice.js"></script>
+
+<script>
+function openUserGuide(topic){
+  var d=document.getElementById('user-guide'); d.showModal();
+  var a=d.querySelector('article'); a.scrollTop=0;
+  d.querySelectorAll('[aria-current]').forEach(function(b){b.removeAttribute('aria-current')});
+  if(topic)guideJump(topic);
+}
+function guideJump(id){
+  var d=document.getElementById('user-guide'), section=document.getElementById(id);
+  section.scrollIntoView({block:'start'}); section.querySelector('h3').focus({preventScroll:true});
+  d.querySelectorAll('[data-topic]').forEach(function(b){if(b.dataset.topic===id)b.setAttribute('aria-current','location');else b.removeAttribute('aria-current')});
+}
+document.querySelectorAll('#user-guide [data-topic]').forEach(function(b){b.onclick=function(){guideJump(b.dataset.topic)}});
+</script>
 </body>
 </html>
