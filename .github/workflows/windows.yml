@@ -20,6 +20,8 @@ jobs:
           cache-dependency-path: Rust桌面版源码/package-lock.json
       - uses: dtolnay/rust-toolchain@stable
       - run: npm ci
+      - run: node tests/fifo-regression.cjs
+      - run: node tests/invoice-regression.cjs
       - run: npx tauri build --bundles nsis
       - uses: actions/upload-artifact@v4
         with:

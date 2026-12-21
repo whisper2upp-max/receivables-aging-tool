@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="version" content="2.0.2">
-<title>应收账款账龄生成小工具 v2.0.2</title>
+<meta name="version" content="2.1.0">
+<title>应收账款账龄生成小工具 v2.1.0</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2215%22 fill=%22%23346f5c%22/%3E%3Cpath d=%22M15 42h8V27h-8zm13 0h8V20h-8zm13 0h8V13h-8z%22 fill=%22white%22/%3E%3C/svg%3E">
 <script src="xlsx.full.min.js"></script>
 <script>var XLSXOriginal = XLSX;</script>
@@ -230,7 +230,18 @@ input[type="date"]:focus{outline:none;border-color:var(--primary);box-shadow:0 0
 }
 .mapping-row select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px hsla(145,30%,45%,0.12)}
 
-.preview-section{margin-top:16px}
+.preview-section{margin-top:16px;overflow-x:auto}
+.annual-options{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:13px 16px;background:#f4f8f4;border:1px solid #dce6dd;border-radius:12px;font-size:14px}
+.annual-options[hidden]{display:none}
+.annual-options label{display:flex;gap:12px;align-items:center;font-weight:600}
+.annual-options select{min-width:130px;padding:8px 28px 8px 12px;border-radius:8px;border:1px solid #a8c9b7;font:inherit;color:#245841;background-color:white}
+.annual-options small{flex:1 1 300px;color:#435e50;font-size:14px;line-height:1.7}
+.period-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 16px;margin-top:10px;font-size:13px;font-variant-numeric:tabular-nums}
+#data-summary{grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:8px}
+#data-summary .data-summary-item{padding:7px}
+#data-summary .value{font-size:16px}
+#s2-year-config{margin:12px 0}
+.mapping-warning{margin-top:10px;color:#984318;font-size:14px}
 .preview-table{width:100%;border-collapse:collapse;font-size:13px}
 .preview-table th,.preview-table td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
 .preview-table th{background:hsla(145,30%,45%,0.06);color:var(--muted-fg);font-weight:600}
@@ -478,12 +489,13 @@ select:focus { outline: none; border-color: #538d70 !important; box-shadow: 0 0 
 </style>
 </head>
 <body>
-<dialog id="user-guide" aria-labelledby="guide-title"><header><h1 id="guide-title">使用说明</h1><button type="button" class="btn btn-secondary btn-sm" onclick="this.closest('dialog').close()">关闭说明</button></header><div class="guide-layout"><nav aria-label="说明目录"><div class="guide-group g0"><strong>准备资料</strong><button type="button" data-topic="guide-topic-1">选择方法与场景</button><button type="button" data-topic="guide-topic-2">先进先出法的客商匹配条件</button><button type="button" data-topic="guide-topic-3">整理导入文件</button></div><div class="guide-group g1"><strong>发票追溯法</strong><button type="button" data-topic="guide-topic-4">未清项余额明细</button><button type="button" data-topic="guide-topic-5">设置账龄区间</button></div><div class="guide-group g2"><strong>先进先出法</strong><button type="button" data-topic="guide-topic-6">没有上年账龄表</button><button type="button" data-topic="guide-topic-7">已有上年账龄表</button></div><div class="guide-group g3"><strong>生成与复核</strong><button type="button" data-topic="guide-topic-8">从文件预览到导出</button><button type="button" data-topic="guide-topic-9">怎样判断结果可用</button></div></nav><article tabindex="0"><p>先确定期末基准日，再看手头资料能否说明每笔余额是什么时候形成的。能取得企业期末账龄表时，优先核对企业提供的账龄表。需要自行归集或推算时，按下表选择首页入口。PBC 指企业提供的原始资料。</p><h2>准备资料</h2><section id="guide-topic-1"><h3 tabindex="-1">选择方法与场景</h3><div class="guide-table"><table><thead><tr><th scope="col">手头的资料</th><th scope="col">程序中的选择</th><th scope="col">可以生成的账龄</th></tr></thead><tbody><tr><td>基准日仍未结清的逐笔余额，能追溯到凭证录账日期</td><td>发票追溯法</td><td>按实际年数或自定义天数</td></tr><tr><td>没有上年账龄表，有连续三个期间的客户余额和发生额</td><td>先进先出法 → 没有上年账龄表</td><td>按年</td></tr><tr><td>有上一期末客户账龄表，还有本期余额和发生额</td><td>先进先出法 → 已有上年账龄表</td><td>按年。另有带凭证日期的本期明细账时，也可按天</td></tr></tbody></table></div></section><section id="guide-topic-2"><h3 tabindex="-1">先进先出法的客商匹配条件</h3><p><strong>凡使用应收账款明细账，每笔发生额都必须能通过客商编码或客商名称，找到余额清单中对应的客户。使用上年账龄表时，该表也要采用同一套客户标识。</strong> 优先选各表都有的客户编码，保留前导零。按名称匹配时，核对全称、更名和重名，确保一个名称只指向一个客户。</p><p>例如，余额清单只有编码 0007，明细账只有“甲公司”，两份表没有可直接匹配的共同字段。先向企业索取客户主数据对照表，核实后在源表副本补齐同一列，再导入。若序时账只有日期、摘要和金额，要求重新导出带客户辅助核算字段的明细，或取得能唯一对应到客户的资料。无法建立对应关系时，不能据此推算客户账龄。摘要中的客户简称、模糊匹配提示和总金额相等，都不足以确认款项归属。</p><p>同一客户有多个应收科目时，在所有参与匹配的文件中保留并映射完整的科目编码，每行都要有值。甲公司的 2201 与 2202 应得到两行，各自冲销和核对。若采用辅助核算余额表，各期仍须按客户列示。只有科目总额的总账余额表无法替代客户明细。</p></section><section id="guide-topic-3"><h3 tabindex="-1">整理导入文件</h3><p>每份资料单独保存为 Excel 或 CSV。Excel 将数据放在第一张工作表，第一行用单行列名。去掉标题行、小计和合计行，避免重复计算。各份资料采用同一主体、币种、金额单位、科目范围和截止日。余额表和上年账龄表按“客商”或“客商 + 科目”每组一行，明细账保留逐笔记录。</p></section><h2>发票追溯法</h2><section id="guide-topic-4"><h3 tabindex="-1">未清项余额明细</h3><p>只导入一份截至基准日的未清项余额明细。每行填该笔凭证尚未结清的人民币余额。例如一笔 100 元的应收款已收回 70 元，这一行应填 30 元。导入前，将全部未清项合计与同一范围的应收账款期末余额核对。</p><div class="guide-table"><table><thead><tr><th scope="col">字段</th><th scope="col">填写要求</th></tr></thead><tbody><tr><td>客商编码、客商名称</td><td>至少有一列覆盖全部明细行，也可两列都填</td></tr><tr><td>凭证号、凭证录账日期</td><td>每行必填，按录账日期计算账龄。晚于基准日的记录会阻止生成</td></tr><tr><td>人民币期末余额</td><td>每行必填，使用可计算的金额，不能用原币发生额或发票票面金额代替</td></tr><tr><td>发票号、科目编码</td><td>发票号可空。映射科目编码后，该列每行都须有值</td></tr></tbody></table></div></section><section id="guide-topic-5"><h3 tabindex="-1">设置账龄区间</h3><p>选择基准日和分段方式。按年拆分时，以基准日往前推整年为界。例如基准日为 2026-03-31，2025-03-31 录账的余额恰满一年，归入“1–2年”，2025-04-01 录账的归入“1年以内”。按天拆分时输入递增的天数上限，如 30、90。恰好 30 天归在第一组，第 31 天进入第二组。</p><p>导入文件并确认字段映射，点击“生成账龄表”。在导出的工作表中核对客户汇总，再用下方的未清项明细追查具体凭证。</p></section><h2>先进先出法</h2><section id="guide-topic-6"><h3 tabindex="-1">没有上年账龄表</h3><p>选择“没有上年账龄表”，按年拆分。资料须覆盖基准日向前的三个连续年度期间。下表以 2026-12-31 为基准日，其他基准日以页面显示的起止日期为准。</p><div class="guide-table"><table><thead><tr><th scope="col">资料类型</th><th scope="col">应导入的文件</th><th scope="col">每份资料的内容</th></tr></thead><tbody><tr><td>辅助核算余额表</td><td>2024、2025、2026 三个期间各一份，共 3 份</td><td>客商标识、期初余额、借方发生额、贷方发生额、期末余额。已有客户级发生额，无须另交明细账</td></tr><tr><td>客商余额清单 + 明细账</td><td>2023 至 2026 年末的余额清单各一份，另加 2024 至 2026 年各期明细账，共 7 份</td><td>清单列客商标识和期末余额。明细账列共同客商标识及借、贷发生额。最早一份清单用于确定首期期初余额</td></tr></tbody></table></div><p>导入后，将每份文件分配到对应的期间和资料类型，逐份检查预览。若明细只有一个发生额字段，应逐笔采用“借正贷负”。单个期间的借贷净变化无法还原借贷双方发生额。</p></section><section id="guide-topic-7"><h3 tabindex="-1">已有上年账龄表</h3><p>选择“已有上年账龄表”，先上传<strong>上一期末账龄表</strong>。该表应列客商标识、期末余额和各账龄区间金额。逐户核对各区间合计等于该户期末余额，并与本期期初衔接。再按下表导入本期资料，无须补交上年或上上年的明细账。</p><div class="guide-table"><table><thead><tr><th scope="col">分段方式</th><th scope="col">上年账龄表之外的本期 PBC</th><th scope="col">关键条件</th></tr></thead><tbody><tr><td>按年 · 辅助核算余额表</td><td>一份本期客户辅助核算余额表</td><td>列期初余额、借方发生额、贷方发生额、期末余额，并能逐户对应上年账龄表</td></tr><tr><td>按年 · 客商余额清单 + 明细账</td><td>一份期末客户余额清单和一份本期明细账</td><td>清单列期末余额。明细逐笔列共同客商标识、借方和贷方，或列借正贷负的发生额</td></tr><tr><td>按天 · 客商余额清单 + 明细账</td><td>一份期末客户余额清单和一份带凭证日期的本期明细账</td><td>除客商和金额外，每笔须有有效的本期凭证日期。只汇总到全年无法判断本期借方发生在哪个天数区间</td></tr></tbody></table></div><p>按年时，上年账龄表应能对应“1年以内、1–2年、2–3年、3年以上”。按天时，先按上年账龄表设置天数区间，并核对每列映射。上年资料只保留了区间总额，程序按区间代表天数向后滚动 365 天估算。本期新增借方按凭证日期分组，贷方优先冲销最老的余额。因此，按天滚动的历史部分仍是估算值。</p></section><h2>生成与复核</h2><section id="guide-topic-8"><h3 tabindex="-1">从文件预览到导出</h3><ol><li>选择方法、资料类型和基准日，按页面列出的期间准备文件。</li><li>导入后逐份核对字段映射和前几行预览，重点看客商、科目、借贷方向和日期。资料有多个科目时，确认各表的科目编码均已映射。</li><li>点击“生成账龄表”，先看异常和未匹配客户，再逐户检查期初、发生额、期末及账龄合计。</li><li>点击“导出为Excel”，选择保存位置。先进先出法在一个工作表中分段列示来源数据和推算结果，具体分段随场景变化。</li></ol></section><section id="guide-topic-9"><h3 tabindex="-1">怎样判断结果可用</h3><p>按客商及科目核对“期初余额 + 借方发生额 − 贷方发生额 = 期末余额”，再核对账龄合计与账面期末余额。发现新客户、负数、超额回款或差异时，回查原账，尤其要区分真正新增的客户和因名称变化而未匹配的老客户。</p><p>先进先出法假设回款先冲销最早的欠款。若企业实际按发票或订单指定核销，账龄合计即使与账面完全一致，各区间也可能失真。能取得未清项明细时，使用发票追溯法并核对凭证日期。</p></section></article></div></dialog>
+<dialog id="user-guide" aria-labelledby="guide-title"><header><h1 id="guide-title">使用说明</h1><button type="button" class="btn btn-secondary btn-sm" onclick="this.closest('dialog').close()">关闭说明</button></header><div class="guide-layout"><nav aria-label="说明目录"><div class="guide-group g0"><strong>准备资料</strong><button type="button" data-topic="guide-topic-1">选择方法与场景</button><button type="button" data-topic="guide-topic-2">先进先出法的客商匹配条件</button><button type="button" data-topic="guide-topic-3">整理导入文件</button></div><div class="guide-group g1"><strong>发票追溯法</strong><button type="button" data-topic="guide-topic-4">未清项余额明细</button><button type="button" data-topic="guide-topic-5">设置账龄区间</button></div><div class="guide-group g2"><strong>先进先出法</strong><button type="button" data-topic="guide-topic-6">没有上年账龄表</button><button type="button" data-topic="guide-topic-7">已有上年账龄表</button></div><div class="guide-group g3"><strong>生成与复核</strong><button type="button" data-topic="guide-topic-8">从文件预览到导出</button><button type="button" data-topic="guide-topic-9">怎样判断结果可用</button></div></nav><article tabindex="0"><p>先确定期末基准日，再看手头资料能否说明每笔余额是什么时候形成的。能取得企业期末账龄表时，优先核对企业提供的账龄表。需要自行归集或推算时，按下表选择首页入口。PBC 指企业提供的原始资料。</p><h2>准备资料</h2><section id="guide-topic-1"><h3 tabindex="-1">选择方法与场景</h3><div class="guide-table"><table><thead><tr><th scope="col">手头的资料</th><th scope="col">程序中的选择</th><th scope="col">可以生成的账龄</th></tr></thead><tbody><tr><td>基准日仍未结清的逐笔余额，能追溯到凭证录账日期</td><td>发票追溯法</td><td>按实际年数或自定义天数</td></tr><tr><td>没有上年账龄表，有所选年限内连续各期的客户余额和发生额</td><td>先进先出法 → 没有上年账龄表</td><td>按年</td></tr><tr><td>有上一期末客户账龄表，还有本期余额和发生额</td><td>先进先出法 → 已有上年账龄表</td><td>按年。另有带凭证日期的本期明细账时，也可按天</td></tr></tbody></table></div></section><section id="guide-topic-2"><h3 tabindex="-1">先进先出法的客商匹配条件</h3><p><strong>凡使用应收账款明细账，每笔发生额都必须能通过客商编码或客商名称，找到余额清单中对应的客户。使用上年账龄表时，该表也要采用同一套客户标识。</strong> 优先选各表都有的客户编码，保留前导零。按名称匹配时，核对全称、更名和重名，确保一个名称只指向一个客户。</p><p>例如，余额清单只有编码 0007，明细账只有“甲公司”，两份表没有可直接匹配的共同字段。先向企业索取客户主数据对照表，核实后在源表副本补齐同一列，再导入。若序时账只有日期、摘要和金额，要求重新导出带客户辅助核算字段的明细，或取得能唯一对应到客户的资料。无法建立对应关系时，不能据此推算客户账龄。摘要中的客户简称、模糊匹配提示和总金额相等，都不足以确认款项归属。</p><p>同一客户有多个应收科目时，在所有参与匹配的文件中保留并映射完整的科目编码，每行都要有值。甲公司的 2201 与 2202 应得到两行，各自冲销和核对。若采用辅助核算余额表，各期仍须按客户列示。只有科目总额的总账余额表无法替代客户明细。</p></section><section id="guide-topic-3"><h3 tabindex="-1">整理导入文件</h3><p>每份资料单独保存为 Excel 或 CSV。Excel 将数据放在第一张工作表，第一行用单行列名。去掉标题行、小计和合计行，避免重复计算。各份资料采用同一主体、币种、金额单位、科目范围和截止日。余额表和上年账龄表按“客商”或“客商 + 科目”每组一行，明细账保留逐笔记录。</p></section><h2>发票追溯法</h2><section id="guide-topic-4"><h3 tabindex="-1">未清项余额明细</h3><p>只导入一份截至基准日的未清项余额明细。每行填该笔凭证尚未结清的人民币余额。例如一笔 100 元的应收款已收回 70 元，这一行应填 30 元。导入前，将全部未清项合计与同一范围的应收账款期末余额核对。</p><div class="guide-table"><table><thead><tr><th scope="col">字段</th><th scope="col">填写要求</th></tr></thead><tbody><tr><td>客商编码、客商名称</td><td>至少有一列覆盖全部明细行，也可两列都填</td></tr><tr><td>凭证号、凭证录账日期</td><td>每行必填，按录账日期计算账龄。晚于基准日的记录会阻止生成</td></tr><tr><td>人民币期末余额</td><td>每行必填，使用可计算的金额，不能用原币发生额或发票票面金额代替</td></tr><tr><td>发票号、科目编码</td><td>发票号可空。映射科目编码后，该列每行都须有值</td></tr></tbody></table></div></section><section id="guide-topic-5"><h3 tabindex="-1">设置账龄区间</h3><p>选择基准日和分段方式。按年拆分时，以基准日往前推整年为界。例如基准日为 2026-03-31，2025-03-31 录账的余额恰满一年，归入“1–2年”，2025-04-01 录账的归入“1年以内”。按天拆分时输入递增的天数上限，如 30、90。恰好 30 天归在第一组，第 31 天进入第二组。</p><p>导入文件并确认字段映射，点击“生成账龄表”。在导出的工作表中核对客户汇总，再用下方的未清项明细追查具体凭证。</p></section><h2>先进先出法</h2><section id="guide-topic-6"><h3 tabindex="-1">没有上年账龄表</h3><p>选择“没有上年账龄表”，在“末档年限”选择 1 至 30 年，默认“3年以上”。选“N年以上”时，程序生成 N + 1 个区间。准备连续 N 期辅助核算余额表，或 N + 1 份期末余额清单及 N 期明细账。最早一份清单提供首期期初余额。</p><p>例如，基准日为 2026-12-31，选择“6年以上”，需要 2021 至 2026 年的 6 份辅助核算余额表，或 2020 至 2026 年末的 7 份清单和 2021 至 2026 年的 6 份明细账。首期期初余额经回款冲销后剩余的部分归入“6年以上”。修改年限或基准日后，请重新分配文件。</p><p>下表以同一基准日和默认的“3年以上”为例。其他基准日按页面显示的起止日期准备资料。</p><div class="guide-table"><table><thead><tr><th scope="col">资料类型</th><th scope="col">应导入的文件</th><th scope="col">每份资料的内容</th></tr></thead><tbody><tr><td>辅助核算余额表</td><td>2024、2025、2026 三个期间各一份，共 3 份</td><td>客商标识、期初余额、借方发生额、贷方发生额、期末余额。已有客户级发生额，无须另交明细账</td></tr><tr><td>客商余额清单 + 明细账</td><td>2023 至 2026 年末的余额清单各一份，另加 2024 至 2026 年各期明细账，共 7 份</td><td>清单列客商标识和期末余额。明细账列共同客商标识及借、贷发生额。最早一份清单用于确定首期期初余额</td></tr></tbody></table></div><p>导入后，将每份文件分配到对应的期间和资料类型，逐份检查预览。若明细只有一个发生额字段，应逐笔采用“借正贷负”。单个期间的借贷净变化无法还原借贷双方发生额。</p></section><section id="guide-topic-7"><h3 tabindex="-1">已有上年账龄表</h3><p>选择“已有上年账龄表”，先上传<strong>上一期末账龄表</strong>。该表应列客商标识、期末余额和各账龄区间金额。逐户核对各区间合计等于该户期末余额，并与本期期初衔接。再按下表导入本期资料，无须补交上年或上上年的明细账。</p><div class="guide-table"><table><thead><tr><th scope="col">分段方式</th><th scope="col">上年账龄表之外的本期 PBC</th><th scope="col">关键条件</th></tr></thead><tbody><tr><td>按年 · 辅助核算余额表</td><td>一份本期客户辅助核算余额表</td><td>列期初余额、借方发生额、贷方发生额、期末余额，并能逐户对应上年账龄表</td></tr><tr><td>按年 · 客商余额清单 + 明细账</td><td>一份期末客户余额清单和一份本期明细账</td><td>清单列期末余额。明细逐笔列共同客商标识、借方和贷方，或列借正贷负的发生额</td></tr><tr><td>按天 · 客商余额清单 + 明细账</td><td>一份期末客户余额清单和一份带凭证日期的本期明细账</td><td>除客商和金额外，每笔须有有效的本期凭证日期。只汇总到全年无法判断本期借方发生在哪个天数区间</td></tr></tbody></table></div><p>按年时，先选本年末档年限，再导入上一期末账龄表。核对“上年表末档”和各列映射。可直接导入本工具按年导出的单张推算表，程序读取“本年账龄表推算”部分。其他来源请按单行表头整理。</p><p>例如，本年选“6年以上”，上年“4–5年”滚入本年“5–6年”，上年“5–6年”和“6年以上”合并到本年“6年以上”。上年末档若为“5年以上”，该档可整体滚入本年末档。若上年仅分到“3年以上”且该档仍有余额，无法区分更细的年限。请补充更细的账龄表、调低本年末档年限或改用多年资料重算。</p><p>按天时，先按上年账龄表设置天数区间，并核对每列映射。上年资料只保留了区间总额，程序按区间代表天数向后滚动 365 天估算。本期新增借方按凭证日期分组，贷方优先冲销最老的余额。因此，按天滚动的历史部分仍是估算值。</p></section><h2>生成与复核</h2><section id="guide-topic-8"><h3 tabindex="-1">从文件预览到导出</h3><ol><li>选择方法、资料类型和基准日，按页面列出的期间准备文件。</li><li>导入后逐份核对字段映射和前几行预览，重点看客商、科目、借贷方向和日期。资料有多个科目时，确认各表的科目编码均已映射。</li><li>点击“生成账龄表”，先看异常和未匹配客户，再逐户检查期初、发生额、期末及账龄合计。</li><li>点击“导出为Excel”，选择保存位置。先进先出法在一个工作表中分段列示来源数据和推算结果，具体分段随场景变化。</li></ol></section><section id="guide-topic-9"><h3 tabindex="-1">怎样判断结果可用</h3><p>按客商及科目核对“期初余额 + 借方发生额 − 贷方发生额 = 期末余额”，再核对账龄合计与账面期末余额。发现新客户、负数、超额回款或差异时，回查原账，尤其要区分真正新增的客户和因名称变化而未匹配的老客户。</p><p>先进先出法假设回款先冲销最早的欠款。若企业实际按发票或订单指定核销，账龄合计即使与账面完全一致，各区间也可能失真。能取得未清项明细时，使用发票追溯法并核对凭证日期。</p></section></article></div></dialog>
 
 <div class="version-log-overlay" id="version-log-overlay" onclick="if(event.target===this)closeVersionLog()">
   <div class="version-log-modal">
     <button class="version-log-close" onclick="closeVersionLog()">×</button>
     <h2>版本更新日志</h2>
+    <div class="version-entry"><div class="version-entry-header"><span class="version-entry-badge v1-0">v2.1.0</span><span class="version-entry-date">2026-12-21</span></div><ul class="version-entry-list"><li>先进先出法可选择末档年限，默认 3 年以上，支持 1 至 30 年。</li><li>多年重算按年限列出所需期间和文件。上年滚算按原表区间逐档结转，提示历史资料不足的情况。</li><li>预览、结果和 Excel 公式随区间调整。</li></ul></div>
     <div class="version-entry"><div class="version-entry-header"><span class="version-entry-badge v1-0">v2.0.2</span><span class="version-entry-date">2026-12-11</span></div><ul class="version-entry-list"><li>提供离线使用说明，列明各场景所需资料、客商匹配条件及结果复核方法。</li></ul></div>
     <div class="version-entry">
       <div class="version-entry-header"><span class="version-entry-badge v1-0">v2.0.1</span><span class="version-entry-date">2026-10-31</span></div>
@@ -598,7 +610,7 @@ select:focus { outline: none; border-color: #538d70 !important; box-shadow: 0 0 
   <main class="home-layout">
     <div class="home-topline"><span class="home-brand"><span class="brand-mark">账</span> 财务分析工具</span><div><button type="button" class="btn btn-secondary btn-sm" onclick="openUserGuide()">使用说明</button> <button class="btn btn-text" onclick="openVersionLog()">版本记录</button></div></div>
     <section class="home-intro">
-      <div class="home-intro-copy"><div class="eyebrow"><span></span> ACCOUNTS RECEIVABLE · AGING</div><h1>应收账款<br><em>账龄推算</em></h1><p>根据现有资料，选择发票追溯或先进先出法，生成应收账款账龄表。</p><div class="home-meta"><span>发票追溯 · 先进先出</span><span>支持 Excel 导出</span><span>v2.0.2</span></div></div>
+      <div class="home-intro-copy"><div class="eyebrow"><span></span> ACCOUNTS RECEIVABLE · AGING</div><h1>应收账款<br><em>账龄推算</em></h1><p>根据现有资料，选择发票追溯或先进先出法，生成应收账款账龄表。</p><div class="home-meta"><span>发票追溯 · 先进先出</span><span>支持 Excel 导出</span><span>v2.1.0</span></div></div>
       <div class="hero-graphic" aria-hidden="true"><div class="graphic-label">账龄分布 <span>AGING OVERVIEW</span></div><div class="graphic-line"><span>1年以内</span><i style="--bar:82%"></i></div><div class="graphic-line"><span>1–2年</span><i style="--bar:58%"></i></div><div class="graphic-line"><span>2–3年</span><i style="--bar:34%"></i></div><div class="graphic-line"><span>3年以上</span><i style="--bar:17%"></i></div><div class="graphic-foot">账龄分析 <span>按来源选择计算方式</span></div></div>
     </section>
     <section class="home-choices" aria-labelledby="choice-title"><div class="section-head"><div><span class="section-kicker">选择推算方式</span><h2 id="choice-title">从现有资料开始</h2></div><p>根据手头资料，选择适合的推算路径。</p></div>
@@ -614,7 +626,7 @@ select:focus { outline: none; border-color: #538d70 !important; box-shadow: 0 0 
 <div id="view-fifo" class="view">
   <header class="glass app-header"><h1>先进先出法</h1><div><button type="button" class="btn btn-secondary btn-sm" onclick="openUserGuide('guide-topic-2')">使用说明</button> <button class="btn btn-secondary btn-sm" onclick="switchView('home')">返回主页</button></div></header>
   <section class="glass step-panel"><h2>选择推算场景</h2><p class="step-desc"><strong>明细账匹配条件</strong>　使用明细账时，每笔须有能与余额清单、上年账龄表（如有）对应的客商编码或名称。缺少共同标识时，请先补齐资料。</p><p class="step-desc">根据是否已有上年账龄表，选择推算路径。</p><div class="home-choice-grid">
-        <button class="home-choice" onclick="switchView('main')"><span class="choice-index">01 <span>从零推算</span></span><span class="choice-title">没有上年账龄表</span><span class="choice-desc">使用连续三个期间的余额及发生额，从零开始推算账龄。</span><span class="choice-details">辅助核算余额表，或余额清单 + 明细账</span><span class="choice-cta">进入场景一</span></button>
+        <button class="home-choice" onclick="switchView('main')"><span class="choice-index">01 <span>从零推算</span></span><span class="choice-title">没有上年账龄表</span><span class="choice-desc">按所选末档年限，使用连续多期的余额和发生额推算。</span><span class="choice-details">辅助核算余额表，或余额清单 + 明细账</span><span class="choice-cta">进入场景一</span></button>
         <button class="home-choice" onclick="switchView('scene2')"><span class="choice-index">02 <span>账龄滚动</span></span><span class="choice-title">已有上年账龄表</span><span class="choice-desc">基于上一期末账龄表，结合本期资料滚动推算。</span><span class="choice-details">上年账龄表 + 本期余额及发生额</span><span class="choice-cta">进入场景二</span></button>
 </div></section>
 </div>
@@ -648,7 +660,7 @@ select:focus { outline: none; border-color: #538d70 !important; box-shadow: 0 0 
 
   <div class="glass logic-card">
     <h2>计算逻辑详解 — 以"乙公司"为例</h2>
-    <p>乙公司三年数据如下（借方均大于贷方，产生长账龄）：</p>
+    <p>以下以末档为“3年以上”为例。末档为 N 年以上时，取连续 N 期数据，首期期初余额归入最老一档，各期借方依次归入对应区间，再从最老一档开始冲销回款。</p>
 
     <table class="case-data-table">
       <thead>
@@ -791,20 +803,20 @@ select:focus { outline: none; border-color: #538d70 !important; box-shadow: 0 0 
     <div class="glass step-panel">
       <h2>第一步：选择账龄方法和资料类型</h2>
       <p class="step-desc">先确认分段方式和手头的资料类型，再设置基准日并导入文件。</p>
-      <h3 class="selection-label">账龄分段方式</h3>
-      <div class="method-options"><div class="method-card selected" id="method-card-year"><h3>按年拆分账龄</h3><p>1年以内 / 1-2年 / 2-3年 / 3年以上</p></div></div>
+      <h3 class="selection-label">按年拆分账龄</h3>
+      <div class="annual-options" id="year-config"><label>末档年限<select id="year-limit" onchange="setYearLimit(state, this.value)"></select></label><small id="year-preview" aria-live="polite"></small></div>
       <h3 class="selection-label">资料类型</h3>
       <p class="selection-help">请选择获取到的 PBC 数据类型。</p>
       <div class="pbc-type-grid">
         <div class="pbc-type-card" id="pbc-card-type1" onclick="selectPbcType('type1')">
           <div class="pbc-type-icon">📊</div>
           <h3>辅助核算余额表</h3>
-          <p>直接获取三年的辅助核算科目余额表，包含期初余额、借方/贷方发生额、期末余额。所需文件最少，推荐优先使用。</p>
+          <p><strong id="aux-count"></strong>，每期一份，包含期初余额、借方和贷方发生额、期末余额。</p>
         </div>
         <div class="pbc-type-card" id="pbc-card-type2" onclick="selectPbcType('type2')">
           <div class="pbc-type-icon">📋</div>
           <h3>客商余额清单 + 明细账</h3>
-          <p>获取四年客商余额清单（仅期末余额）和三年明细账（逐笔发生额），系统自动汇总为余额表格式后推算。适用于无法直接获取余额表的情况。</p>
+          <p><strong id="pair-count"></strong>。最早一份清单提供首期期初余额。</p>
         </div>
       </div>
     </div>
@@ -828,7 +840,7 @@ select:focus { outline: none; border-color: #538d70 !important; box-shadow: 0 0 
   <div class="step-content" id="step-4">
     <div class="glass step-panel">
       <h2>第三步：导入数据</h2>
-      <p class="step-desc" id="import-desc">请分别上传三个年度的辅助核算科目余额表（Excel或CSV格式），并完成字段映射。</p>
+      <p class="step-desc" id="import-desc">按期间分配文件，核对字段映射。</p>
       <div id="upload-area-wrapper">
         <div class="upload-grid" id="upload-grid"></div>
       </div>
@@ -842,7 +854,7 @@ select:focus { outline: none; border-color: #538d70 !important; box-shadow: 0 0 
       <p class="step-desc">确认数据无误后，点击下方按钮生成账龄分析表。</p>
       <div class="data-summary" id="data-summary"></div>
       <div class="generate-section">
-        <p>程序将使用<strong>先进先出法</strong>，对每个客商的三年数据进行滚动推算，<br>生成1年以内、1-2年、2-3年、3年以上四个账龄区间的金额分布。</p>
+        <p id="year-summary"></p>
         <div class="generate-btn-wrapper">
           <button class="btn btn-primary btn-large" onclick="generateAging()">生成账龄表</button>
         </div>
@@ -917,9 +929,10 @@ select:focus { outline: none; border-color: #538d70 !important; box-shadow: 0 0 
       <h2>第一步：选择分段方法</h2>
       <p class="step-desc">选择账龄区间划分方式。</p>
       <div class="method-options">
-        <div class="method-card" id="s2-method-year" onclick="s2SelectMethod('year')"><h3>按年拆分账龄</h3><p>四个固定账龄区间：1年以内 / 1-2年 / 2-3年 / 3年以上</p></div>
+        <div class="method-card" id="s2-method-year" onclick="s2SelectMethod('year')"><h3>按年拆分账龄</h3><p>选择本年末档年限，上年各档余额向后滚动一年。</p></div>
         <div class="method-card" id="s2-method-day" onclick="s2SelectMethod('day')"><h3>按天拆分账龄</h3><p>自行定义天数阈值，按凭证日期分配各区间</p></div>
       </div>
+      <div class="annual-options" id="s2-year-config"><label>末档年限<select id="s2-year-limit" onchange="setYearLimit(s2, this.value)"></select></label><small id="s2-year-preview" aria-live="polite"></small></div>
       <div class="bucket-config" id="s2-bucket-config"><h3>账龄区间配置（可调整天数阈值）</h3><div id="s2-bucket-rows"></div><div style="margin-top:10px"><button class="btn btn-text btn-sm" onclick="s2ResetBuckets()">重置为默认</button></div></div>
     </div>
   </div>
@@ -933,7 +946,7 @@ select:focus { outline: none; border-color: #538d70 !important; box-shadow: 0 0 
   <div class="step-content" id="s2-step-3">
     <div class="glass step-panel">
       <h2>第三步：导入上年未审账龄表</h2>
-      <p class="step-desc">请上传上年账龄表（含各账龄区间余额）。</p>
+      <p class="step-desc">请上传含各账龄区间余额的上年账龄表，并核对原表分档。</p>
       <div id="s2-aging-upload-area"></div>
     </div>
   </div>
@@ -1006,7 +1019,7 @@ select:focus { outline: none; border-color: #538d70 !important; box-shadow: 0 0 
     <h2>计算逻辑详解 — 以"乙公司"为例</h2>
     <p>本场景利用上年未审账龄表，结合本年PBC，推算本年期末账龄分布。核心方法是<strong>"账龄滚动 + 先进先出冲销"</strong>。</p>
 
-    <p style="margin-top:16px">乙公司上年账龄表和本年发生数据如下：</p>
+    <p style="margin-top:16px">以下以末档为“3年以上”为例。各档向后滚动一年，达到末档年限的余额合并到末档。本年新增计入1年以内，回款从最老一档开始冲销。</p>
 
     <table class="case-data-table">
       <thead>
@@ -1108,12 +1121,12 @@ const state = {
   previousView: 'home',
   currentStep: 1,
   agingMethod: 'year',
+  yearLimit: 3,
   pbcType: null,
   baseDate: '',
-  years: {},
-  files: { y0: null, y1: null, y2: null },
-  balanceFiles: { y_minus1: null, y2: null, y1: null, y0: null },
-  detailFiles: { y2: null, y1: null, y0: null },
+  files: {},
+  balanceFiles: {},
+  detailFiles: {},
   allUploadedFiles: [],
   matchStrategy: null,
   detailAmountMode: null,
@@ -1136,21 +1149,65 @@ function formatPeriodLabel(start, end) {
   return s + ' – ' + e;
 }
 
-function computePeriods(baseDateStr) {
-  var end = new Date(baseDateStr);
-  var periods = {};
-  var currentEnd = end;
-  for (var i = 0; i < 3; i++) {
-    var start = new Date(currentEnd);
-    start.setFullYear(start.getFullYear() - 1);
-    start.setDate(start.getDate() + 1);
-    periods['y' + i] = {
-      start: formatDate(start),
-      end: formatDate(currentEnd),
-      label: formatPeriodLabel(start, currentEnd)
-    };
-    currentEnd = new Date(start);
-    currentEnd.setDate(currentEnd.getDate() - 1);
+const MAX_YEAR_LIMIT = 30;
+
+function yearNames(limit) {
+  return Array.from({length: limit + 1}, (_, i) =>
+    i === 0 ? '1年以内' : i === limit ? i + '年以上' : i + '-' + (i + 1) + '年');
+}
+
+function yearOptions(selected) {
+  return Array.from({length: MAX_YEAR_LIMIT}, (_, i) =>
+    '<option value="' + (i+1) + '"' + (selected === i+1 ? ' selected' : '') + '>' + (i+1) + '年以上</option>').join('');
+}
+
+function setYearLimit(model, value) {
+  const limit = Number(value);
+  if (!Number.isInteger(limit) || limit < 1 || limit > MAX_YEAR_LIMIT) return;
+  const first = model === state;
+  const prefix = first ? '' : 's2-';
+  if (model.yearLimit !== limit) {
+    model.yearLimit = limit;
+    model.results = model.rawCustomers = null;
+    model.sortOrder = {column:null, ascending:true};
+    model.searchTerm = '';
+    document.getElementById(prefix + 'search-input').value = '';
+    if (first) clearAllSlots();
+    else if (s2.agingFile) s2ApplyAgingMapping();
+  }
+  const names = yearNames(limit);
+  document.getElementById(prefix + 'year-limit').innerHTML = yearOptions(limit);
+  document.getElementById(prefix + 'year-preview').textContent = names.join(' / ');
+  if (first) {
+    document.getElementById('aux-count').textContent = limit + ' 期辅助核算余额表';
+    document.getElementById('pair-count').textContent = (limit+1) + ' 份余额清单和 ' + limit + ' 期明细账';
+    document.getElementById('year-summary').textContent = '按先进先出法推算 ' + limit + ' 期数据，共 ' + names.length + ' 档。' + names.join(' / ');
+    state.periods = computePeriods(state.baseDate, limit);
+    updateYearHint();
+  }
+}
+
+// y0 is the current period. yN supplies only the opening balance of the oldest period.
+function yearKeys() {
+  return Array.from({length:state.yearLimit}, (_, i) => 'y' + i);
+}
+function historyKeys() { return yearKeys().reverse(); }
+function balanceKeys() { return ['y' + state.yearLimit].concat(historyKeys()); }
+
+function computePeriods(baseDateStr, limit) {
+  const periods = {};
+  if (!baseDateStr) return periods;
+  const base = new Date(baseDateStr + 'T00:00:00');
+  function cutoff(offset) {
+    const date = new Date(base);
+    date.setFullYear(base.getFullYear() - offset);
+    if (date.getMonth() !== base.getMonth()) date.setDate(0);
+    return date;
+  }
+  for (let i = 0; i <= limit; i++) {
+    const end = cutoff(i), start = cutoff(i+1);
+    start.setDate(start.getDate()+1);
+    periods['y'+i] = {start:formatDate(start),end:formatDate(end),label:formatPeriodLabel(start,end)};
   }
   return periods;
 }
@@ -1158,7 +1215,9 @@ function computePeriods(baseDateStr) {
 function init() {
   const year = new Date().getFullYear();
   state.baseDate = year + '-12-31';
-  state.periods = computePeriods(state.baseDate);
+  setYearLimit(state, state.yearLimit);
+  setYearLimit(s2, s2.yearLimit);
+  s2SelectMethod('year');
   document.getElementById('base-date').value = state.baseDate;
   updateYearHint();
   bindGlobalEvents();
@@ -1166,12 +1225,8 @@ function init() {
 
 function selectPbcType(type) {
   if (state.pbcType && state.pbcType !== type) {
-    state.files = { y0: null, y1: null, y2: null };
-    state.balanceFiles = { y_minus1: null, y2: null, y1: null, y0: null };
-    state.detailFiles = { y2: null, y1: null, y0: null };
+    clearAllSlots();
     state.allUploadedFiles = [];
-    state.detailAmountMode = null;
-    state.matchStrategy = null;
   }
   state.pbcType = type;
   document.querySelectorAll('.pbc-type-card').forEach(function(c) { c.classList.remove('selected'); });
@@ -1190,47 +1245,21 @@ function closeVersionLog() {
 function bindGlobalEvents() {
   document.getElementById('base-date').addEventListener('change', function() {
     state.baseDate = this.value;
-    state.periods = computePeriods(state.baseDate);
+    clearAllSlots();
+    state.periods = computePeriods(state.baseDate, state.yearLimit);
     updateYearHint();
-    state.files = { y0: null, y1: null, y2: null };
-    state.balanceFiles = { y_minus1: null, y2: null, y1: null, y0: null };
-    state.detailFiles = { y2: null, y1: null, y0: null };
   });
 }
 
 function updateYearHint() {
-  var p = state.periods;
-  if (state.pbcType === 'type2') {
-    var yMinus1End = new Date(p.y2.start);
-    yMinus1End.setDate(yMinus1End.getDate() - 1);
-    var yMinus1Start = new Date(yMinus1End);
-    yMinus1Start.setFullYear(yMinus1Start.getFullYear() - 1);
-    yMinus1Start.setDate(yMinus1Start.getDate() + 1);
-    var yM1Label = formatPeriodLabel(yMinus1Start, yMinus1End);
-    var hint = '';
-    hint += '<strong>客商余额清单（4年）</strong> — 请准备并导入以下各期间的期末余额：';
-    hint += '<div style="margin-top:8px;display:flex;flex-direction:column;gap:6px">';
-    hint += '<div class="pbc-tag" style="display:flex;justify-content:space-between;align-items:center">' + yM1Label + '<span>用于y2期初 · ' + formatDate(yMinus1Start) + ' 至 ' + formatDate(yMinus1End) + '</span></div>';
-    hint += '<div class="pbc-tag" style="display:flex;justify-content:space-between;align-items:center">' + p.y2.label + '<span>第1年（y2） · ' + p.y2.start + ' 至 ' + p.y2.end + '</span></div>';
-    hint += '<div class="pbc-tag" style="display:flex;justify-content:space-between;align-items:center">' + p.y1.label + '<span>第2年（y1） · ' + p.y1.start + ' 至 ' + p.y1.end + '</span></div>';
-    hint += '<div class="pbc-tag" style="display:flex;justify-content:space-between;align-items:center">' + p.y0.label + '<span>第3年（y0） · ' + p.y0.start + ' 至 ' + p.y0.end + '</span></div>';
-    hint += '</div>';
-    hint += '<strong style="display:block;margin-top:14px">明细账（3年）</strong> — 请准备并导入以下各期间的发生额明细：';
-    hint += '<div style="margin-top:8px;display:flex;flex-direction:column;gap:6px">';
-    hint += '<div class="pbc-tag" style="display:flex;justify-content:space-between;align-items:center">' + p.y2.label + '<span>第1年（y2） · ' + p.y2.start + ' 至 ' + p.y2.end + '</span></div>';
-    hint += '<div class="pbc-tag" style="display:flex;justify-content:space-between;align-items:center">' + p.y1.label + '<span>第2年（y1） · ' + p.y1.start + ' 至 ' + p.y1.end + '</span></div>';
-    hint += '<div class="pbc-tag" style="display:flex;justify-content:space-between;align-items:center">' + p.y0.label + '<span>第3年（y0） · ' + p.y0.start + ' 至 ' + p.y0.end + '</span></div>';
-    hint += '</div>';
-    document.getElementById('year-hint').innerHTML = hint;
-  } else {
-    document.getElementById('year-hint').innerHTML =
-      '请准备并导入以下三个期间的辅助核算科目余额表：' +
-      '<div class="year-tags">' +
-      '<span class="year-tag y0">' + p.y0.label + '<span>PBC期间：' + p.y0.start + ' 至 ' + p.y0.end + '</span></span>' +
-      '<span class="year-tag y1">' + p.y1.label + '<span>PBC期间：' + p.y1.start + ' 至 ' + p.y1.end + '</span></span>' +
-      '<span class="year-tag y2">' + p.y2.label + '<span>PBC期间：' + p.y2.start + ' 至 ' + p.y2.end + '</span></span>' +
-      '</div>';
-  }
+  const target = document.getElementById('year-hint');
+  if (!state.baseDate) { target.textContent = '请选择基准日'; return; }
+  const n = state.yearLimit, periods = state.periods;
+  const pair = state.pbcType === 'type2';
+  const title = pair ? (n+1) + ' 份客商余额清单和 ' + n + ' 期明细账，共 ' + (2*n+1) + ' 份' : n + ' 期辅助核算余额表，每期一份';
+  const note = pair ? '先准备 ' + periods['y'+n].end + ' 的期初衔接清单。下列各期另备期末余额清单和本期明细账。' : '各期应包含期初余额、借贷发生额及期末余额。';
+  target.innerHTML = '<strong>' + title + '</strong><div>' + note + '</div><div class="period-list">' +
+    historyKeys().map(k => '<span>' + periods[k].start + ' 至 ' + periods[k].end + '</span>').join('') + '</div>';
 }
 
 function switchView(viewName) {
@@ -1249,6 +1278,7 @@ function switchView(viewName) {
     document.getElementById('view-scene2-logic').classList.add('active');
   } else {
     document.getElementById('view-' + viewName).classList.add('active');
+    if (viewName === 'main' && state.currentView === 'fifo') goToStep(1);
   }
   state.currentView = viewName;
   window.scrollTo(0, 0);
@@ -1268,17 +1298,17 @@ function goToStep(step) {
   }
   if (step === 5) {
     if (state.pbcType === 'type1') {
-      var allReady = ['y0','y1','y2'].every(function(yk) {
+      var allReady = yearKeys().every(function(yk) {
         var f = state.files[yk];
         return f && f.mappedData && f.mappedData.length > 0;
       });
-      if (!allReady) { showToast('请先完成三个年度的数据导入和字段映射', 'warning'); return; }
+      if (!allReady) { showToast('请先完成全部期间的数据导入和字段映射', 'warning'); return; }
     } else if (state.pbcType === 'type2') {
-      var balReady = ['y_minus1','y2','y1','y0'].every(function(yk) {
+      var balReady = balanceKeys().every(function(yk) {
         var f = state.balanceFiles[yk];
         return f && f.mappedData && f.mappedData.length > 0;
       });
-      var detReady = ['y2','y1','y0'].every(function(yk) {
+      var detReady = historyKeys().every(function(yk) {
         var f = state.detailFiles[yk];
         return f && f.mappedData && f.mappedData.length > 0;
       });
@@ -1290,6 +1320,7 @@ function goToStep(step) {
       state.matchStrategy = matchField;
       if (!state.detailAmountMode) {
         var mode = checkDetailAmountMode();
+        if (mode === 'ask') { showToast('请选择明细账发生额口径', 'warning'); return; }
         if (mode) state.detailAmountMode = mode;
         else { showToast('明细账金额字段匹配不完整，请检查借方/贷方或发生额的匹配', 'warning'); return; }
       }
@@ -1321,9 +1352,8 @@ function prevStep() { goToStep(state.currentStep === 3 ? 1 : state.currentStep -
 function nextStep() { goToStep(state.currentStep === 1 ? 3 : state.currentStep + 1); }
 
 function getBucketLabel(yk) {
-  if (yk === 'y0') return '1年以内 / 年末余额';
-  if (yk === 'y1') return '1-2年';
-  return '2-3年 / 3年以上';
+  const i = Number(yk.slice(1)), names = yearNames(state.yearLimit);
+  return names[i] + (i === state.yearLimit-1 ? ' / ' + names[i+1] : '');
 }
 
 function getBucketTagClass(yk) {
@@ -1333,18 +1363,12 @@ function getBucketTagClass(yk) {
 }
 
 function renderImportArea() {
-  var wrapper = document.getElementById('upload-area-wrapper');
-  var desc = document.getElementById('import-desc');
-  if (state.pbcType === 'type2') {
-    desc.innerHTML = '请一次性选择所有<strong>客商余额清单</strong>（4年）和<strong>明细账</strong>（3年）文件上传，然后为每个文件匹配对应期间。';
-  } else {
-    desc.innerHTML = '请一次性选择三个年度的辅助核算科目余额表文件上传，然后为每个文件匹配对应期间。';
-  }
+  document.getElementById('import-desc').textContent = '请选择 ' + getSlotList().length +
+    ' 份文件，按期间和资料类型分配，再核对字段。各期文件名应互不相同。';
   renderBatchImport();
 }
 
 function renderBatchImport() {
-  var p = state.periods;
   var html = '';
 
   var uploadedCount = (state.allUploadedFiles || []).length;
@@ -1495,30 +1519,16 @@ function refreshAssignedBatchFile(file) {
 }
 
 function getSlotList() {
-  var p = state.periods;
-  if (state.pbcType === 'type2') {
-    var yMinus1End = new Date(p.y2.start);
-    yMinus1End.setDate(yMinus1End.getDate() - 1);
-    var yMinus1Start = new Date(yMinus1End);
-    yMinus1Start.setFullYear(yMinus1Start.getFullYear() - 1);
-    yMinus1Start.setDate(yMinus1Start.getDate() + 1);
-    var yM1Label = formatPeriodLabel(yMinus1Start, yMinus1End);
-    return [
-      { key: 'balance_y_minus1', label: yM1Label, group: '客商余额清单', prefix: 'balance', yk: 'y_minus1' },
-      { key: 'balance_y2', label: p.y2.label, group: '客商余额清单', prefix: 'balance', yk: 'y2' },
-      { key: 'balance_y1', label: p.y1.label, group: '客商余额清单', prefix: 'balance', yk: 'y1' },
-      { key: 'balance_y0', label: p.y0.label, group: '客商余额清单', prefix: 'balance', yk: 'y0' },
-      { key: 'detail_y2', label: p.y2.label, group: '明细账', prefix: 'detail', yk: 'y2' },
-      { key: 'detail_y1', label: p.y1.label, group: '明细账', prefix: 'detail', yk: 'y1' },
-      { key: 'detail_y0', label: p.y0.label, group: '明细账', prefix: 'detail', yk: 'y0' }
-    ];
-  } else {
-    return [
-      { key: 'y0', label: p.y0.label, group: '辅助核算余额表', prefix: 'type1', yk: 'y0' },
-      { key: 'y1', label: p.y1.label, group: '辅助核算余额表', prefix: 'type1', yk: 'y1' },
-      { key: 'y2', label: p.y2.label, group: '辅助核算余额表', prefix: 'type1', yk: 'y2' }
-    ];
+  function slots(keys, group, prefix) {
+    return keys.map(yk => {
+      const period = state.periods[yk];
+      const label = prefix === 'balance' ? period.end + (yk === 'y'+state.yearLimit ? '（首期期初）' : '') : period.label;
+      return { key: prefix === 'type1' ? yk : prefix+'_'+yk, label, group, prefix, yk };
+    });
   }
+  return state.pbcType === 'type2'
+    ? slots(balanceKeys(), '客商余额清单', 'balance').concat(slots(historyKeys(), '明细账', 'detail'))
+    : slots(yearKeys(), '辅助核算余额表', 'type1');
 }
 
 function renderFileAssignment() {
@@ -1559,9 +1569,19 @@ function renderFileAssignment() {
 }
 
 function assignFileToSlot(slotKey, prefix, yk, fileIndex) {
-  if (fileIndex === '' || fileIndex === '-1') return;
+  if (fileIndex === '' || fileIndex === '-1') { clearSlot(slotKey,prefix,yk); renderBatchImport(); return; }
   var file = state.allUploadedFiles[parseInt(fileIndex)];
   if (!file) return;
+
+  const used = getSlotList().find(slot => {
+    const store = slot.prefix === 'type1' ? state.files : slot.prefix === 'balance' ? state.balanceFiles : state.detailFiles;
+    return slot.key !== slotKey && store[slot.yk]?.fileName === file.name;
+  });
+  if (used) {
+    showToast('该文件已分配给' + used.group + ' ' + used.label + '，请先清除原分配。','warning');
+    renderBatchImport();
+    return;
+  }
 
   var mapping = autoDetectMapping(file.headers);
 
@@ -1599,9 +1619,10 @@ function clearSlot(slotKey, prefix, yk) {
 }
 
 function clearAllSlots() {
-  state.files = { y0: null, y1: null, y2: null };
-  state.balanceFiles = { y_minus1: null, y2: null, y1: null, y0: null };
-  state.detailFiles = { y2: null, y1: null, y0: null };
+  state.files = {};
+  state.balanceFiles = {};
+  state.detailFiles = {};
+  state.results = state.rawCustomers = null;
   state.detailAmountMode = null;
   state.matchStrategy = null;
 }
@@ -1646,16 +1667,8 @@ function renderSlotMappings() {
 
 function validateType2Import() {
   var warnings = [];
-  var balKeys = ['y_minus1','y2','y1','y0'];
-  var detKeys = ['y2','y1','y0'];
-  var p = state.periods;
-  var periodLabels = {
-    'y_minus1': '前一年',
-    'y2': p.y2.label,
-    'y1': p.y1.label,
-    'y0': p.y0.label
-  };
-
+  var balKeys = balanceKeys();
+  var detKeys = historyKeys();
   var balFilesReady = balKeys.every(function(yk) { var f = state.balanceFiles[yk]; return f && f.mappedData && f.mappedData.length > 0; });
   var detFilesReady = detKeys.every(function(yk) { var f = state.detailFiles[yk]; return f && f.mappedData && f.mappedData.length > 0; });
   if (!balFilesReady || !detFilesReady) return { warnings: warnings, canProceed: false };
@@ -1690,7 +1703,8 @@ function validateType2Import() {
     var hasDebit = m.debit !== undefined;
     var hasCredit = m.credit !== undefined;
     var hasAmount = m.amount !== undefined;
-    var label = periodLabels[yk];
+    var label = state.periods[yk].label;
+    if (!hasDebit && !hasCredit && !hasAmount) warnings.push('明细账（' + label + '）缺少借贷发生额或带符号的发生额。');
     if (hasDebit && !hasCredit && !hasAmount) {
       warnings.push('明细账（' + label + '）仅匹配了借方发生额，需同时匹配贷方发生额或发生额字段。');
     }
@@ -1703,13 +1717,13 @@ function validateType2Import() {
 }
 
 function autoDetermineMatchField() {
-  var balKeys = ['y_minus1','y2','y1','y0'];
-  var detKeys = ['y2','y1','y0'];
+  var balKeys = balanceKeys();
+  var detKeys = historyKeys();
   var allFiles = [];
   balKeys.forEach(function(yk) { if (state.balanceFiles[yk] && state.balanceFiles[yk].mapping) allFiles.push(state.balanceFiles[yk].mapping); });
   detKeys.forEach(function(yk) { if (state.detailFiles[yk] && state.detailFiles[yk].mapping) allFiles.push(state.detailFiles[yk].mapping); });
 
-  if (allFiles.length < 7) return null;
+  if (allFiles.length < balKeys.length + detKeys.length) return null;
 
   var codeInAll = allFiles.every(function(m) { return m.code !== undefined; });
   if (codeInAll) return 'code';
@@ -1728,15 +1742,18 @@ function selectDetailMode(mode) {
 }
 
 function checkDetailAmountMode() {
-  var hasCombined = false, hasSeparate = false;
-  ['y2','y1','y0'].forEach(function(yk) {
+  var hasCombined = false, hasSeparate = false, ambiguous = false;
+  historyKeys().forEach(function(yk) {
     var f = state.detailFiles[yk];
     if (!f || !f.mapping) return;
-    if (f.mapping.amount !== undefined && f.mapping.amount !== null) hasCombined = true;
+    if (f.mapping.amount != null) {
+      hasCombined = true;
+      if (f.mapping.debit != null && f.mapping.credit != null) ambiguous = true;
+    }
     if ((f.mapping.debit !== undefined && f.mapping.debit !== null) &&
         (f.mapping.credit !== undefined && f.mapping.credit !== null)) hasSeparate = true;
   });
-  if (hasCombined && hasSeparate) return 'ask';
+  if (ambiguous) return 'ask';
   if (hasCombined) return 'combined';
   if (hasSeparate) return 'separate';
   return null;
@@ -1893,7 +1910,7 @@ function resetDetailFile(yk) {
 }
 
 function bindType2UploadEvents() {
-  ['y_minus1','y2','y1','y0'].forEach(function(yk) {
+  balanceKeys().forEach(function(yk) {
     var card = document.getElementById('bal-card-' + yk);
     if (!card) return;
     card.addEventListener('dragover', function(e) { e.preventDefault(); card.classList.add('drag-over'); });
@@ -1904,7 +1921,7 @@ function bindType2UploadEvents() {
       if (file) handleBalanceFileSelect(yk, file);
     });
   });
-  ['y2','y1','y0'].forEach(function(yk) {
+  historyKeys().forEach(function(yk) {
     var card = document.getElementById('det-card-' + yk);
     if (!card) return;
     card.addEventListener('dragover', function(e) { e.preventDefault(); card.classList.add('drag-over'); });
@@ -1919,7 +1936,7 @@ function bindType2UploadEvents() {
 
 function processType2Data() {
   var strategy = state.matchStrategy || 'code';
-  var useAccount = accountMode(['y_minus1','y2','y1','y0'].map(function(k){ return state.balanceFiles[k]; }).concat(['y2','y1','y0'].map(function(k){ return state.detailFiles[k]; })));
+  var useAccount = accountMode(balanceKeys().map(function(k){ return state.balanceFiles[k]; }).concat(historyKeys().map(function(k){ return state.detailFiles[k]; })));
   var mode = state.detailAmountMode || checkDetailAmountMode() || 'separate';
 
   function getMatchKey(row) {
@@ -1927,35 +1944,43 @@ function processType2Data() {
     return accountKey(key, row, useAccount);
   }
 
+  const samples = new Map();
+  function remember(key,row) {
+    if (!samples.has(key)) samples.set(key,{});
+    const sample = samples.get(key);
+    for (const field of ['code','name','accountCode']) {
+      if (!sample[field] && row[field]) sample[field] = row[field];
+    }
+  }
+
   var balData = {};
-  ['y_minus1','y2','y1','y0'].forEach(function(yk) {
+  balanceKeys().forEach(function(yk) {
     balData[yk] = {};
     var f = state.balanceFiles[yk];
     if (!f || !f.mappedData) return;
     f.mappedData.forEach(function(row) {
-      var k = getMatchKey(row); balData[yk][k] = (balData[yk][k] || 0) + num(row.closingBalance);
+      var k = getMatchKey(row);
+      remember(k,row);
+      balData[yk][k] = (balData[yk][k] || 0) + num(row.closingBalance);
     });
   });
 
+  const allBalRows = balanceKeys().flatMap(k => state.balanceFiles[k].mappedData);
   var detailData = {};
-  ['y2','y1','y0'].forEach(function(yk) {
+  historyKeys().forEach(function(yk) {
     detailData[yk] = {};
     var f = state.detailFiles[yk];
     if (!f || !f.mappedData) return;
     if (typeof resolveDetailDescriptions === 'function') {
       var keyFn = function(row) { return (row.code || '') + '||' + (row.name || ''); };
-      var allBalRows = [];
-      ['y_minus1','y2','y1','y0'].forEach(function(bk) {
-        var bf = state.balanceFiles[bk];
-        if (bf && bf.mappedData) allBalRows = allBalRows.concat(bf.mappedData);
-      });
       f.mappedData = resolveDetailDescriptions(f.mappedData, allBalRows, keyFn);
     }
     f.mappedData.forEach(function(row) {
       var key = getMatchKey(row);
+      remember(key,row);
       if (!detailData[yk][key]) detailData[yk][key] = { debit: 0, credit: 0 };
       var debitVal = 0, creditVal = 0;
-      if (mode === 'combined' && row.amount != null) {
+      if ((mode === 'combined' || row.debit == null || row.credit == null) && row.amount != null) {
         if (row.amount > 0) debitVal = row.amount;
         else creditVal = Math.abs(row.amount);
       } else {
@@ -1968,7 +1993,7 @@ function processType2Data() {
   });
 
   var balKeyIdx = {};
-  ['y_minus1','y2','y1','y0'].forEach(function(yk) {
+  balanceKeys().forEach(function(yk) {
     var f = state.balanceFiles[yk];
     if (!f || !f.mappedData) return;
     f.mappedData.forEach(function(r) {
@@ -1978,20 +2003,15 @@ function processType2Data() {
   });
 
   var fuzzyPairs = {};
-  ['y2','y1','y0'].forEach(function(yk) {
+  historyKeys().forEach(function(yk) {
     var f = state.detailFiles[yk];
     if (!f || !f.mappedData) return;
     Object.keys(detailData[yk] || {}).forEach(function(detKey) {
-      var hasBal = false;
-      ['y_minus1','y2','y1','y0'].forEach(function(by) {
-        if (balData[by] && balData[by][detKey] !== undefined) hasBal = true;
-      });
-      if (hasBal) return;
-
-      var detRow = f.mappedData.find(function(r) { return getMatchKey(r) === detKey; });
+      if (balKeyIdx[detKey]) return;
+      var detRow = samples.get(detKey);
       var fuzzy = fuzzyFind(balKeyIdx, (detRow || {}).name || '', (detRow || {}).code || '', (detRow || {}).accountCode || '', useAccount);
       if (fuzzy) {
-        fuzzyPairs[detKey] = fuzzy;
+        fuzzyPairs[fuzzy.key] = fuzzy;
         if (!detailData[yk][fuzzy.key]) detailData[yk][fuzzy.key] = { debit: 0, credit: 0 };
         detailData[yk][fuzzy.key].debit += detailData[yk][detKey].debit;
         detailData[yk][fuzzy.key].credit += detailData[yk][detKey].credit;
@@ -2005,9 +2025,9 @@ function processType2Data() {
   Object.keys(detailData).forEach(function(yk) { Object.keys(detailData[yk]).forEach(function(k) { allKeys[k] = true; }); });
 
   var converted = {};
-  ['y2','y1','y0'].forEach(function(yk) {
+  historyKeys().forEach(function(yk) {
     converted[yk] = {};
-    var prevYk = yk === 'y2' ? 'y_minus1' : (yk === 'y1' ? 'y2' : 'y1');
+    var prevYk = 'y' + (Number(yk.slice(1)) + 1);
     Object.keys(allKeys).forEach(function(key) {
       var opening = balData[prevYk] && balData[prevYk][key] !== undefined ? balData[prevYk][key] : 0;
       var closing = balData[yk] && balData[yk][key] !== undefined ? balData[yk][key] : 0;
@@ -2024,42 +2044,18 @@ function processType2Data() {
 
   var customers = [];
   Object.keys(allKeys).forEach(function(key) {
-    var sampleCode = '', sampleName = '', sampleAccount = ''; 
-    ['y_minus1','y2','y1','y0'].forEach(function(yk) {
-      var f = state.balanceFiles[yk];
-      if (f && f.mappedData) {
-        var row = f.mappedData.find(function(r) { return getMatchKey(r) === key; });
-        if (row) { if (!sampleAccount && row.accountCode) sampleAccount = row.accountCode; if (!sampleCode && row.code) sampleCode = row.code; if (!sampleName && row.name) sampleName = row.name; }
-      }
-    });
-    if (!sampleCode) {
-      ['y2','y1','y0'].forEach(function(yk) {
-        var f = state.detailFiles[yk];
-        if (f && f.mappedData) {
-          var row = f.mappedData.find(function(r) { return getMatchKey(r) === key; });
-          if (row) { if (!sampleAccount && row.accountCode) sampleAccount = row.accountCode; if (!sampleCode && row.code) sampleCode = row.code; if (!sampleName && row.name) sampleName = row.name; }
-        }
-      });
-    }
-    var matchType = '精确';
-    Object.keys(fuzzyPairs).forEach(function(dk) {
-      if (fuzzyPairs[dk].key === key) { matchType = fuzzyPairs[dk].matchType; }
-    });
-    customers.push({
-      code: sampleCode,
-      name: sampleName, accountCode: sampleAccount,
-      y0: converted.y0[key] || null,
-      y1: converted.y1[key] || null,
-      y2: converted.y2[key] || null,
-      matchType: matchType
-    });
+    const sample = samples.get(key) || {};
+    const customer = {code:sample.code || '', name:sample.name || '', accountCode:sample.accountCode || '',
+      matchType:fuzzyPairs[key]?.matchType || '精确'};
+    yearKeys().forEach(yk => { customer[yk] = converted[yk][key]; });
+    customers.push(customer);
   });
   return customers;
 }
 
 function renderUploadCards() {
   var html = '';
-  ['y0','y1','y2'].forEach(function(yk) {
+  yearKeys().forEach(function(yk) {
     var fileData = state.files[yk];
     var cardClass = fileData && fileData.mappedData ? 'has-file' : '';
     var periodLabel = state.periods[yk].label;
@@ -2153,7 +2149,7 @@ function renderPreviewTable(yk, fileData) {
 }
 
 function bindUploadEvents() {
-  ['y0','y1','y2'].forEach(function(yk) {
+  yearKeys().forEach(function(yk) {
     var card = document.getElementById('card-' + yk);
     if (!card) return;
     card.addEventListener('dragover', function(e) {
@@ -2281,37 +2277,17 @@ function resetFile(yk) {
 }
 
 function renderDataSummary() {
-  var html = '';
-  if (state.pbcType === 'type2') {
-    ['y_minus1','y2','y1','y0'].forEach(function(yk) {
-      var f = state.balanceFiles[yk];
-      var count = f && f.mappedData ? f.mappedData.length : 0;
-      var label = yk === 'y_minus1' ? '余额清单(前一年)' : '余额清单(' + (yk === 'y2' ? 'y2' : yk === 'y1' ? 'y1' : 'y0') + ')';
-      html += '<div class="data-summary-item ' + (count > 0 ? 'ok' : '') + '"><div class="label">' + label + '</div><div class="value">' + count + ' 条</div></div>';
-    });
-    ['y2','y1','y0'].forEach(function(yk) {
-      var f = state.detailFiles[yk];
-      var count = f && f.mappedData ? f.mappedData.length : 0;
-      html += '<div class="data-summary-item ' + (count > 0 ? 'ok' : '') + '"><div class="label">明细账(' + yk + ')</div><div class="value">' + count + ' 条</div></div>';
-    });
-  } else {
-    ['y0','y1','y2'].forEach(function(yk) {
-      var f = state.files[yk];
-      var count = f && f.mappedData ? f.mappedData.length : 0;
-      var ok = count > 0;
-      html += '<div class="data-summary-item ' + (ok ? 'ok' : '') + '">' +
-        '<div class="label">' + state.periods[yk].label + '</div>' +
-        '<div class="value">' + count + ' 条</div>' +
-        '</div>';
-    });
-  }
-  document.getElementById('data-summary').innerHTML = html;
+  document.getElementById('data-summary').innerHTML = getSlotList().map(slot => {
+    const files = slot.prefix === 'type1' ? state.files : slot.prefix === 'balance' ? state.balanceFiles : state.detailFiles;
+    return '<div class="data-summary-item ok"><div class="label">' + slot.group + ' · ' + slot.label +
+      '</div><div class="value">' + files[slot.yk].mappedData.length + ' 条</div></div>';
+  }).join('');
 }
 
 function matchCustomers() {
-  var useAccount = accountMode(['y0','y1','y2'].map(function(k){ return state.files[k]; }));
+  var useAccount = accountMode(yearKeys().map(function(k){ return state.files[k]; }));
   var codeNames = {};
-  ['y0','y1','y2'].forEach(function(yk) {
+  yearKeys().forEach(function(yk) {
     var f = state.files[yk];
     if (!f || !f.mappedData) return;
     f.mappedData.forEach(function(row) {
@@ -2329,7 +2305,7 @@ function matchCustomers() {
   });
 
   var customers = {};
-  ['y2','y1','y0'].forEach(function(yk) {
+  historyKeys().forEach(function(yk) {
     var f = state.files[yk];
     if (!f || !f.mappedData) return;
     f.mappedData.forEach(function(row) {
@@ -2343,7 +2319,7 @@ function matchCustomers() {
       }
       key = accountKey(key, row, useAccount);
       if (!customers[key]) {
-        customers[key] = { code: code, name: name, accountCode: row.accountCode || '', y0: null, y1: null, y2: null };
+        customers[key] = { code: code, name: name, accountCode: row.accountCode || '' };
       }
       var prev = customers[key][yk];
       customers[key][yk] = {
@@ -2359,47 +2335,35 @@ function matchCustomers() {
   return Object.values(customers);
 }
 
-function calculateAging(customer) {
-  var y2 = customer.y2 || {};
-  var y1 = customer.y1 || {};
-  var y0 = customer.y0 || {};
-
-  var oldBalance = num(y2.openingBalance);
-  var debitY2 = num(y2.debit);
-  var debitY1 = num(y1.debit);
-  var debitY0 = num(y0.debit);
-
-  var creditY2 = num(y2.credit);
-  var creditY1 = num(y1.credit);
-  var creditY0 = num(y0.credit);
-  var totalCredits = creditY2 + creditY1 + creditY0;
-
-  var buckets = [oldBalance, debitY2, debitY1, debitY0];
-  var remaining = totalCredits;
-
-  for (var i = 0; i < 4; i++) {
-    if (remaining <= 0) break;
-    var deduct = Math.min(buckets[i], remaining);
-    buckets[i] -= deduct;
-    remaining -= deduct;
+// Values always run from the youngest band to the open-ended last band.
+function applyFifo(values, credit) {
+  const buckets = values.slice();
+  for (let i = buckets.length-1; i >= 0 && credit > 0; i--) {
+    const paid = Math.min(buckets[i], credit);
+    buckets[i] -= paid;
+    credit -= paid;
   }
+  return buckets;
+}
 
-  var computedTotal = buckets[0] + buckets[1] + buckets[2] + buckets[3];
-  var bookBalance = y0.closingBalance !== null && y0.closingBalance !== undefined ? num(y0.closingBalance) : computedTotal;
-  var difference = computedTotal - bookBalance;
+function bucketResult(values, book) {
+  const computedTotal = values.reduce((sum, v) => sum + v, 0);
+  const hasBookBalance = book != null;
+  const bookBalance = hasBookBalance ? num(book) : computedTotal;
+  const result = {bucketValues: values, computedTotal, hasBookBalance, bookBalance, difference:computedTotal-bookBalance};
+  values.forEach((v,i) => { result['bucket'+i] = v; });
+  return result;
+}
 
+function calculateAging(customer) {
+  const years = yearKeys().map(k => customer[k] || {});
+  const values = years.map(y => num(y.debit));
+  values.push(num(years[years.length-1].openingBalance));
+  const credits = years.reduceRight((sum,y) => sum + num(y.credit), 0);
   return {
-    code: customer.code,
-    name: customer.name, accountCode: customer.accountCode,
-    over3years: buckets[0],
-    years2to3: buckets[1],
-    years1to2: buckets[2],
-    under1year: buckets[3],
-    computedTotal: computedTotal,
-    bookBalance: bookBalance,
-    difference: difference,
-    hasBookBalance: y0.closingBalance !== null && y0.closingBalance !== undefined,
-    dataComplete: !!(customer.y2 && customer.y1 && customer.y0)
+    code:customer.code, name:customer.name, accountCode:customer.accountCode,
+    ...bucketResult(applyFifo(values, credits), years[0].closingBalance),
+    dataComplete:yearKeys().every(k => !!customer[k])
   };
 }
 
@@ -2492,10 +2456,7 @@ function renderResultsTable() {
     { key: 'code', label: '客商编码', align: 'left' },
     { key: 'name', label: '客商名称', align: 'left' },
     { key: 'accountCode', label: '科目编码', align: 'left' },
-    { key: 'under1year', label: '1年以内', align: 'right' },
-    { key: 'years1to2', label: '1-2年', align: 'right' },
-    { key: 'years2to3', label: '2-3年', align: 'right' },
-    { key: 'over3years', label: '3年以上', align: 'right' },
+    ...yearNames(state.yearLimit).map((label,i) => ({ key:'bucket'+i, label, align:'right' })),
     { key: 'computedTotal', label: '推算合计', align: 'right' },
     { key: 'bookBalance', label: '账面余额', align: 'right' },
     { key: 'difference', label: '差异', align: 'right' }
@@ -2511,39 +2472,20 @@ function renderResultsTable() {
   });
   html += '</tr></thead><tbody>';
 
-  var totals = { under1year:0, years1to2:0, years2to3:0, over3years:0, computedTotal:0, bookBalance:0, difference:0 };
-  sorted.forEach(function(r) {
-    totals.under1year += r.under1year;
-    totals.years1to2 += r.years1to2;
-    totals.years2to3 += r.years2to3;
-    totals.over3years += r.over3years;
-    totals.computedTotal += r.computedTotal;
-    totals.bookBalance += r.bookBalance;
-    totals.difference += r.difference;
-    var diffClass = Math.abs(r.difference) > 0.01 ? 'diff-nonzero' : '';
-    html += '<tr>' +
-      '<td class="text-left">' + (r.code || '') + '</td>' +
-      '<td class="text-left">' + (r.name || '') + '</td>' +
-      '<td class="text-left">' + (r.accountCode || '') + '</td>' +
-      '<td>' + formatMoney(r.under1year) + '</td>' +
-      '<td>' + formatMoney(r.years1to2) + '</td>' +
-      '<td>' + formatMoney(r.years2to3) + '</td>' +
-      '<td>' + formatMoney(r.over3years) + '</td>' +
-      '<td>' + formatMoney(r.computedTotal) + '</td>' +
-      '<td>' + formatMoney(r.bookBalance) + '</td>' +
-      '<td class="' + diffClass + '">' + formatMoney(r.difference) + '</td>' +
-      '</tr>';
+  const amounts = cols.slice(3);
+  const totals = amounts.map(() => 0);
+  sorted.forEach(r => {
+    html += '<tr><td class="text-left">' + (r.code || '') + '</td><td class="text-left">' + (r.name || '') +
+      '</td><td class="text-left">' + (r.accountCode || '') + '</td>';
+    amounts.forEach(({key},i) => {
+      totals[i] += r[key];
+      const cls = key === 'difference' && Math.abs(r[key]) > 0.01 ? 'diff-nonzero' : '';
+      html += '<td class="' + cls + '">' + formatMoney(r[key]) + '</td>';
+    });
+    html += '</tr>';
   });
-  html += '<tr class="totals-row">' +
-    '<td colspan="3">合计</td>' +
-    '<td>' + formatMoney(totals.under1year) + '</td>' +
-    '<td>' + formatMoney(totals.years1to2) + '</td>' +
-    '<td>' + formatMoney(totals.years2to3) + '</td>' +
-    '<td>' + formatMoney(totals.over3years) + '</td>' +
-    '<td>' + formatMoney(totals.computedTotal) + '</td>' +
-    '<td>' + formatMoney(totals.bookBalance) + '</td>' +
-    '<td>' + formatMoney(totals.difference) + '</td>' +
-    '</tr>';
+  html += '<tr class="totals-row"><td colspan="3">合计</td>' +
+    totals.map(v => '<td>' + formatMoney(v) + '</td>').join('') + '</tr>';
   html += '</tbody>';
   document.getElementById('results-table').innerHTML = html;
 }
@@ -2740,6 +2682,7 @@ function showLoading(show) {
 var s2 = {
   currentStep: 1,
   agingMethod: 'year',
+  yearLimit: 3,
   agingConfig: {
     buckets: [
       { maxDays: 30 },
@@ -2783,10 +2726,17 @@ function s2HandleAgingFile(file) {
       var ws = wb.Sheets[wb.SheetNames[0]];
       var json = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
       if (json.length < 2) { showToast('文件数据为空', 'error'); return; }
+      // A prior FIFO export has two header rows and repeats the historical bands.
+      const resultCol = json[0].indexOf('本年账龄表推算');
+      if (s2.agingMethod === 'year' && json[0][0] === '客商信息' && resultCol > 2) {
+        const totalCol = json[1].indexOf('推算合计',resultCol);
+        if (totalCol < resultCol+3 || !String(json[1][totalCol-1]).includes('年')) throw new Error('请选择按年拆分的账龄表');
+        json = json.slice(1).filter(r => r[0] || r[1] !== '合计').map(r => r.slice(0,3).concat(r.slice(resultCol,totalCol)));
+      }
       var headers = json[0].map(function(h) { return String(h || '').trim(); });
       var rows = json.slice(1).filter(function(r) { return r.some(function(c) { return c !== '' && c !== null && c !== undefined; }); });
       var mapping = s2AutoDetectAging(headers);
-      s2.agingFile = { fileName: file.name, headers: headers, rawData: rows, mapping: mapping, mappedData: null };
+      s2.agingFile = { fileName: file.name, headers, rawData: rows, mapping, mappedData:null, yearLimit:priorLimit(headers) };
       s2ApplyAgingMapping();
       s2InitStep1();
       showToast('账龄表导入成功，共 ' + rows.length + ' 行', 'success');
@@ -2795,7 +2745,65 @@ function s2HandleAgingFile(file) {
   reader.readAsArrayBuffer(file);
 }
 
-function s2AutoDetectAging(headers) {
+function normalizeYearHeader(value) {
+  const digits = '零一二三四五六七八九';
+  return String(value).normalize('NFKC').replace(/\s/g,'').replace(/[~～—–−至到]/g,'-')
+    .replace(/[零一二三四五六七八九十]+/g, word => {
+      const [tens, units] = word.split('十');
+      return units === undefined ? digits.indexOf(word) :
+        (tens ? digits.indexOf(tens) : 1)*10 + (units ? digits.indexOf(units) : 0);
+    })
+    .replace(/年-/g,'-').replace(/^(?:0-1年|1年内|1年以下)$/,'1年以内')
+    .replace(/^(\d+)年(?:及以上|以上.*|及更久)$/, '$1年以上')
+    .replace(/^(\d+)年?\+$/, '$1年以上');
+}
+
+function priorLimit(headers) {
+  const last = headers.map(normalizeYearHeader).find(h => /^\d+年以上$/.test(h));
+  const limit = parseInt(last,10);
+  return limit >= 1 && limit <= MAX_YEAR_LIMIT ? limit : s2.yearLimit;
+}
+
+function priorNames() {
+  return s2.agingMethod === 'day' ? (s2.agingConfig.bucketNames || s2GetBucketNames()) :
+    yearNames(s2.agingFile.yearLimit);
+}
+
+function changePriorLimit(value) {
+  const file = s2.agingFile;
+  file.yearLimit = Number(value);
+  const detected = s2AutoDetectAging(file.headers, file.yearLimit);
+  for (const key of Object.keys(file.mapping)) {
+    if (!key.startsWith('bucket')) detected[key] = file.mapping[key];
+  }
+  file.mapping = detected;
+  s2ApplyAgingMapping();
+  s2InitStep1();
+}
+
+function priorMappingIssue() {
+  const file = s2.agingFile;
+  if (!file || !file.mappedData || !file.mappedData.length) return '请映射客商编码或名称、期末余额，并检查上年数据。';
+  if (s2.agingMethod === 'day') return '';
+  const names = priorNames(), mapping = file.mapping;
+  const columns = new Set([mapping.code, mapping.name, mapping.accountCode, mapping.closingBalance]);
+  for (let i=0; i<names.length; i++) {
+    const col = mapping['bucket'+i];
+    if (col == null) return '请为上年“' + names[i] + '”选择对应的金额列。';
+    if (columns.has(col)) return '上年“' + names[i] + '”重复使用了其他字段的列，请核对。';
+    const header = normalizeYearHeader(file.headers[col]);
+    if (/^(?:1年以内|\d+-\d+年|\d+年以上)$/.test(header) && header !== names[i])
+      return '上年“' + names[i] + '”与所选列区间不符，请核对上年末档年限。';
+    columns.add(col);
+  }
+  const unbalanced = file.mappedData.findIndex(row => Math.abs(row.sumAging - row.closingBalance) >= 0.01);
+  if (unbalanced >= 0) return '上年表第 ' + (unbalanced+1) + ' 条数据的账龄合计与期末余额不符，请核对各档金额和映射。';
+  if (file.yearLimit + 1 < s2.yearLimit && file.mappedData.some(row => row['bucket'+file.yearLimit] !== 0))
+    return '上年“' + file.yearLimit + '年以上”仍有余额，无法细分至本年“' + s2.yearLimit + '年以上”。请补充更细的上年账龄表、调低本年末档年限或使用多年资料重算。';
+  return '';
+}
+
+function s2AutoDetectAging(headers, limit = priorLimit(headers)) {
   var mapping = {};
   var used = {};
 
@@ -2838,12 +2846,13 @@ function s2AutoDetectAging(headers) {
     var patterns = {
       accountCode: [/科目编码|科目代码|科目编号|account\s*(?:code|number)/i], code: [/^(?!.*(?:科目|account)).*(?:客商编码|编码|代码|code|id$)/i],
       name: [/客商名称|名称|名字|name/i],
-      closingBalance: [/期末余额|期末|closing/i],
-      under1y: [/1年以内|一年以内/],
-      y1to2: [/1-2年|一至二年/],
-      y2to3: [/2-3年|二至三年/],
-      over3y: [/3年以上|三年以上/]
+      closingBalance: [/期末余额|期末|closing/i]
     };
+    const normalized = headers.map(normalizeYearHeader);
+    yearNames(limit).forEach((name,i) => {
+      const col = normalized.indexOf(name);
+      if (col >= 0) { mapping['bucket'+i] = col; used[col] = true; }
+    });
     Object.keys(patterns).forEach(function(field) {
       for (var i = 0; i < headers.length; i++) {
         if (used[i]) continue;
@@ -2859,6 +2868,7 @@ function s2AutoDetectAging(headers) {
 function s2ApplyAgingMapping() {
   var f = s2.agingFile;
   var m = f.mapping;
+  const names = priorNames();
   if ((m.code === undefined && m.name === undefined) || m.closingBalance === undefined) { f.mappedData = null; return; }
   f.mappedData = f.rawData.map(function(row) {
     var result = {
@@ -2867,19 +2877,11 @@ function s2ApplyAgingMapping() {
       closingBalance: num(row[m.closingBalance]),
       sumAging: 0
     };
-    if (s2.agingMethod === 'day') {
-      var names = s2.agingConfig.bucketNames || s2GetBucketNames();
-      for (var i = 0; i < names.length; i++) {
-        var v = m['bucket' + i] !== undefined ? num(row[m['bucket' + i]]) : 0;
-        result['bucket' + i] = v;
-        result.sumAging += v;
-      }
-    } else {
-      result.under1y = m.under1y !== undefined ? num(row[m.under1y]) : 0;
-      result.y1to2 = m.y1to2 !== undefined ? num(row[m.y1to2]) : 0;
-      result.y2to3 = m.y2to3 !== undefined ? num(row[m.y2to3]) : 0;
-      result.over3y = m.over3y !== undefined ? num(row[m.over3y]) : 0;
-      result.sumAging = result.under1y + result.y1to2 + result.y2to3 + result.over3y;
+    for (let i = 0; i < names.length; i++) {
+      const col = m['bucket'+i];
+      const v = col == null ? 0 : num(row[col]);
+      result['bucket'+i] = v;
+      result.sumAging += v;
     }
     return result;
   });
@@ -2890,23 +2892,20 @@ function s2RenderAgingFileLoaded() {
   var isDay = s2.agingMethod === 'day';
   var html = '<div style="display:flex;align-items:center;gap:8px;padding:10px 14px;background:hsla(160,25%,80%,0.15);border-radius:var(--radius-sm);margin-bottom:14px;font-weight:600;font-size:14px">📄 ' + f.fileName + '（共 ' + f.rawData.length + ' 行）</div>';
   html += '<button class="btn btn-text" onclick="s2.agingFile=null;s2InitStep1()">重新上传</button>';
+  if (!isDay) {
+    html += '<div class="annual-options"><label>上年表末档<select id="prior-limit" onchange="changePriorLimit(this.value)">' +
+      yearOptions(f.yearLimit) + '</select></label><small>请按原表核对。本年末档为 ' + s2.yearLimit + '年以上，滚动后达到该年限的余额合并到末档。</small></div>';
+  }
+  const issue = priorMappingIssue();
+  if (issue) html += '<p class="mapping-warning" role="alert">' + issue + '</p>';
 
   html += '<div class="mapping-section" style="margin-top:14px"><h4>字段映射</h4><div class="mapping-grid">';
   var fields = [
     { key: 'accountCode', label: '科目编码（可选）' }, { key: 'code', label: '客商编码' }, { key: 'name', label: '客商名称（可选）' },
     { key: 'closingBalance', label: '期末余额' }
   ];
-  if (isDay) {
-    var names = s2.agingConfig.bucketNames || s2GetBucketNames();
-    for (var i = 0; i < names.length; i++) {
-      fields.push({ key: 'bucket' + i, label: names[i] });
-    }
-  } else {
-    fields.push(
-      { key: 'under1y', label: '1年以内' }, { key: 'y1to2', label: '1-2年' },
-      { key: 'y2to3', label: '2-3年' }, { key: 'over3y', label: '3年以上' }
-    );
-  }
+  const names = priorNames();
+  names.forEach((label,i) => fields.push({key:'bucket'+i,label}));
   fields.forEach(function(field) {
     var sel = f.mapping[field.key];
     var opts = '<option value="">- 选择 -</option>';
@@ -2917,22 +2916,12 @@ function s2RenderAgingFileLoaded() {
 
   if (f.mappedData) {
     html += '<div class="preview-section" style="margin-top:12px"><h4>数据预览（前5行）</h4><table class="preview-table"><thead><tr><th>客商编码</th><th>客商名称</th><th>科目编码</th><th>期末余额</th>';
-    if (isDay) {
-      var names = s2.agingConfig.bucketNames || s2GetBucketNames();
-      for (var i = 0; i < names.length; i++) html += '<th>' + names[i] + '</th>';
-    } else {
-      html += '<th>1年以内</th><th>1-2年</th><th>2-3年</th><th>3年以上</th>';
-    }
+    names.forEach(label => { html += '<th>' + label + '</th>'; });
     html += '<th>√合计</th></tr></thead><tbody>';
     f.mappedData.slice(0, 5).forEach(function(r) {
       var ok = Math.abs(r.closingBalance - r.sumAging) < 0.01;
       html += '<tr' + (ok ? '' : ' style="background:hsla(0,55%,55%,0.1)"') + '><td>' + (r.code||'') + '</td><td>' + (r.name||'') + '</td><td>' + (r.accountCode||'') + '</td><td class="num">' + formatMoney(r.closingBalance) + '</td>';
-      if (isDay) {
-        var names = s2.agingConfig.bucketNames || s2GetBucketNames();
-        for (var i = 0; i < names.length; i++) html += '<td class="num">' + formatMoney(r['bucket' + i] || 0) + '</td>';
-      } else {
-        html += '<td class="num">' + formatMoney(r.under1y||0) + '</td><td class="num">' + formatMoney(r.y1to2||0) + '</td><td class="num">' + formatMoney(r.y2to3||0) + '</td><td class="num">' + formatMoney(r.over3y||0) + '</td>';
-      }
+      names.forEach((_,i) => { html += '<td class="num">' + (f.mapping['bucket'+i] == null ? '未映射' : formatMoney(r['bucket'+i])) + '</td>'; });
       html += '<td class="num">' + formatMoney(r.sumAging) + (ok ? '' : ' ⚠') + '</td></tr>';
     });
     html += '</tbody></table></div>';
@@ -3407,6 +3396,7 @@ function s2SelectMethod(mode) {
     s2ClearAllData();
   }
   s2.agingMethod = mode;
+  document.getElementById('s2-year-config').hidden = mode !== 'year';
   document.querySelectorAll('#view-scene2 .method-card').forEach(function(c) { c.classList.remove('selected'); });
   document.getElementById('s2-method-' + mode).classList.add('selected');
   var config = document.getElementById('s2-bucket-config');
@@ -3416,6 +3406,8 @@ function s2SelectMethod(mode) {
 
 function s2ClearAllData() {
   s2.agingFile = null;
+  s2.rawCustomers = null;
+  document.querySelectorAll('#s2-pbc-type-area .pbc-type-card').forEach(c => c.classList.remove('selected'));
   s2.pbcType = null;
   s2.pbcAuxFile = null;
   s2.pbcBalanceFile = null;
@@ -3507,9 +3499,12 @@ function s2GoToStep(step) {
       s2.agingConfig.bucketNames = s2GetBucketNames();
     }
   }
+  if (step === 3 && !s2.baseDate) { showToast('请先选择基准日', 'warning'); return; }
   if (step === 3 && !s2.agingFile && s2.currentStep > 3) { showToast('请先导入上年账龄表', 'warning'); return; }
   if (step === 4) {
     if (!s2.agingFile) { showToast('请先导入上年账龄表', 'warning'); return; }
+    const issue = priorMappingIssue();
+    if (issue) { showToast(issue, 'warning'); return; }
     if (s2.agingMethod === 'day') { s2.pbcType = 'typeB'; }
   }
   if (step === 5) {
@@ -3553,18 +3548,16 @@ function s2GoToStep(step) {
 
 function s2UpdateYearHint() {
   var d = s2.baseDate || (new Date().getFullYear() + '-12-31');
-  var current = computePeriods(d).y0;
-  var priorEnd = new Date(current.start);
-  priorEnd.setDate(priorEnd.getDate() - 1);
+  var periods = computePeriods(d,1), current = periods.y0;
   var hint = '<strong>需要准备的资料</strong>' +
     '<div class="required-list">' +
-    '<div><span class="required-number">01</span><span><b>上一期末账龄表</b><small>截至 ' + formatDate(priorEnd) + '，包含各账龄区间余额</small></span></div>' +
+    '<div><span class="required-number">01</span><span><b>上一期末账龄表</b><small>截至 ' + periods.y1.end + '，包含各账龄区间余额</small></span></div>' +
     '<div><span class="required-number">02</span><span><b>本期资料</b><small>期间：' + current.start + ' 至 ' + current.end + '</small></span></div>' +
     '</div>';
   if (s2.agingMethod === 'day') {
     hint += '<p class="required-note">本期资料包括期末客商余额清单和本期明细账；明细账需含凭证日期。</p>';
   } else {
-    hint += '<p class="required-note">本期资料可选择辅助核算余额表，或期末客商余额清单与本期明细账。</p>';
+    hint += '<p class="required-note">本年分档为 ' + yearNames(s2.yearLimit).join(' / ') + '。本期资料可选择辅助核算余额表，或期末客商余额清单与本期明细账。</p>';
   }
   document.getElementById('s2-year-hint').innerHTML = hint;
 }
@@ -3580,7 +3573,8 @@ function s2RenderDataSummary() {
     html += '<div class="data-summary-item ok"><div class="label">期末余额清单</div><div class="value">' + (s2.pbcBalanceFile ? s2.pbcBalanceFile.mappedData.length : 0) + ' 条</div></div>';
     html += '<div class="data-summary-item ok"><div class="label">明细账</div><div class="value">' + (s2.pbcDetailFile ? s2.pbcDetailFile.mappedData.length : 0) + ' 条</div></div>';
   }
-  document.getElementById('s2-data-summary').innerHTML = '<div class="data-summary">' + html + '</div>';
+  document.getElementById('s2-data-summary').innerHTML = '<div class="data-summary">' + html + '</div>' +
+    (s2.agingMethod === 'year' ? '<p class="required-note">本年账龄区间　' + yearNames(s2.yearLimit).join(' / ') + '</p>' : '');
 }
 
 /* ==================== Scene 2 Day Mode Calculation ==================== */
@@ -3730,61 +3724,32 @@ function s2MatchCustomers() {
   return customers;
 }
 
+// A prior open band can roll into a coarser band, but cannot be split.
+function rollYears(prior, debit, limit, merge, empty) {
+  const values = Array(limit+1).fill(empty);
+  values[0] = debit;
+  prior.forEach((v,i) => {
+    const target = Math.min(i+1,limit);
+    values[target] = merge(values[target],v);
+  });
+  return values;
+}
+
 function s2CalculateAging(cust) {
-  var c = cust.current || {};
-  var a = cust.aging || {};
-
-  var hasAging = cust.aging && cust.aging.closingBalance !== undefined;
-  var hasCurrent = cust.current && cust.current.closingBalance !== undefined;
-
-  if (!hasCurrent) {
-    return { code: cust.code, name: cust.name, accountCode: cust.accountCode, matched: false, error: '本年PBC无数据' };
-  }
-
-  if (!hasAging) {
-    var debit = num(c.debit);
-    var credit = num(c.credit);
-    var net = debit - credit;
-    var under1y = Math.max(0, net);
-    var computedTotal = under1y;
-    var difference = computedTotal - num(c.closingBalance);
-    return {
-      code: cust.code, name: cust.name, accountCode: cust.accountCode, matched: true, isNewCustomer: true,
-      over3years: 0, years2to3: 0, years1to2: 0, under1year: under1y,
-      computedTotal: computedTotal, bookBalance: num(c.closingBalance), difference: difference,
-      openingDiff: 0, hasNegative: net < -0.01,
-      priorTotal: 0, currentOpening: num(c.openingBalance)
-    };
-  }
-
-  var openingDiff = num(a.closingBalance) - num(c.openingBalance);
-
-  var rolled = {
-    over3y: num(a.y2to3) + num(a.over3y),
-    y2to3: num(a.y1to2),
-    y1to2: num(a.under1y),
-    under1y: num(c.debit)
-  };
-
-  var remaining = num(c.credit);
-  var buckets = [rolled.over3y, rolled.y2to3, rolled.y1to2, rolled.under1y];
-  for (var i = 0; i < 4; i++) {
-    if (remaining <= 0) break;
-    var deduct = Math.min(buckets[i], remaining);
-    buckets[i] -= deduct;
-    remaining -= deduct;
-  }
-
-  var hasNegative = buckets.some(function(b) { return b < -0.01; });
-  var computedTotal = buckets[0] + buckets[1] + buckets[2] + buckets[3];
-  var difference = computedTotal - num(c.closingBalance);
-
+  const c = cust.current, a = cust.aging;
+  const identity = {code:cust.code, name:cust.name, accountCode:cust.accountCode};
+  if (!c || c.closingBalance === undefined) return {...identity, matched:false, error:'本年PBC无数据'};
+  const debit = num(c.debit), credit = num(c.credit);
+  const prior = a ? Array.from({length:s2.agingFile.yearLimit+1}, (_,i) => num(a['bucket'+i])) : [];
+  if (a && prior.length < s2.yearLimit && prior[prior.length-1]) throw new Error('上年末档余额无法进一步拆分，请核对年限。');
+  const rolled = rollYears(prior, debit, s2.yearLimit, (x,y) => x+y, 0);
+  const values = applyFifo(rolled,credit);
+  if (!a) values[0] = Math.max(0,debit-credit);
   return {
-    code: cust.code, name: cust.name, accountCode: cust.accountCode, matched: true,
-    over3years: buckets[0], years2to3: buckets[1], years1to2: buckets[2], under1year: buckets[3],
-    computedTotal: computedTotal, bookBalance: num(c.closingBalance), difference: difference,
-    openingDiff: openingDiff, hasNegative: hasNegative,
-    priorTotal: num(a.closingBalance), currentOpening: num(c.openingBalance)
+    ...identity, matched:true, isNewCustomer:!a, ...bucketResult(values,c.closingBalance),
+    openingDiff:a ? num(a.closingBalance)-num(c.openingBalance) : 0,
+    hasNegative:a ? values.some(v => v < -0.01) : debit-credit < -0.01,
+    priorTotal:a ? num(a.closingBalance) : 0, currentOpening:num(c.openingBalance)
   };
 }
 
@@ -3898,7 +3863,7 @@ function s2MatchCustomersDay() {
 function s2RenderResults() {
   var s = s2.results.summary;
   var isDay = s2.agingMethod === 'day';
-  var bucketNames = isDay ? (s2.agingConfig.bucketNames || s2GetBucketNames()) : ['1年以内', '1-2年', '2-3年', '3年以上'];
+  var bucketNames = isDay ? (s2.agingConfig.bucketNames || s2GetBucketNames()) : yearNames(s2.yearLimit);
 
   document.getElementById('s2-summary-grid').innerHTML =
     '<div class="summary-card-item"><div class="summary-label">总客商数</div><div class="summary-value">' + s.totalCustomers + ' 家</div></div>' +
@@ -3917,13 +3882,7 @@ function s2RenderResults() {
   var html = '<thead><tr>';
 
   var cols = [{ key: 'code', label: '客商编码' }, { key: 'name', label: '客商名称' }, { key: 'accountCode', label: '科目编码' }];
-  if (isDay) {
-    for (var i = 0; i < bucketNames.length; i++) {
-      cols.push({ key: 'bucket' + i, label: bucketNames[i] });
-    }
-  } else {
-    cols.push({ key: 'under1year', label: '1年以内' }, { key: 'years1to2', label: '1-2年' }, { key: 'years2to3', label: '2-3年' }, { key: 'over3years', label: '3年以上' });
-  }
+  bucketNames.forEach((label,i) => cols.push({key:'bucket'+i,label}));
   cols.push({ key: 'computedTotal', label: '推算合计' }, { key: 'bookBalance', label: '账面余额' }, { key: 'difference', label: '差异' });
 
   cols.forEach(function(c) {
@@ -3945,22 +3904,12 @@ function s2RenderResults() {
     if (r.hasNegative) nameSuffix += ' ⚠回款异常';
 
     html += '<tr><td class="text-left">' + (r.code||'') + '</td><td class="text-left">' + (r.name||'') + nameSuffix + '</td><td class="text-left">' + (r.accountCode||'') + '</td>';
-    if (isDay) {
-      for (var i = 0; i < bucketNames.length; i++) {
-        html += '<td>' + formatMoney((r.bucketValues && r.bucketValues[i]) || (r['bucket' + i] || 0)) + '</td>';
-      }
-    } else {
-      html += '<td>' + formatMoney(r.under1year||0) + '</td><td>' + formatMoney(r.years1to2||0) + '</td><td>' + formatMoney(r.years2to3||0) + '</td><td>' + formatMoney(r.over3years||0) + '</td>';
-    }
+    bucketNames.forEach((_,i) => { html += '<td>' + formatMoney(r['bucket'+i] || 0) + '</td>'; });
     html += '<td>' + formatMoney(r.computedTotal||0) + '</td><td>' + formatMoney(r.bookBalance||0) + '</td><td class="' + diffClass + '">' + formatMoney(r.difference||0) + '</td></tr>';
   });
 
   html += '<tr class="totals-row"><td colspan="3">合计</td>';
-  if (isDay) {
-    for (var i = 0; i < bucketNames.length; i++) html += '<td>' + formatMoney(totals['bucket' + i] || 0) + '</td>';
-  } else {
-    html += '<td>' + formatMoney(totals.under1year||0) + '</td><td>' + formatMoney(totals.years1to2||0) + '</td><td>' + formatMoney(totals.years2to3||0) + '</td><td>' + formatMoney(totals.over3years||0) + '</td>';
-  }
+  bucketNames.forEach((_,i) => { html += '<td>' + formatMoney(totals['bucket'+i]) + '</td>'; });
   html += '<td>' + formatMoney(totals.computedTotal||0) + '</td><td>' + formatMoney(totals.bookBalance||0) + '</td><td>' + formatMoney(totals.difference||0) + '</td></tr>';
   html += '</tbody>';
   document.getElementById('s2-results-table').innerHTML = html;
@@ -4000,14 +3949,21 @@ function s2ReturnToImport() { switchView('scene2'); s2GoToStep(2); }
 function exportSingleSheet(kind) {
   var isFirst = kind === 'first', isDay = kind === 'day';
   var customers = isFirst ? state.rawCustomers : s2.rawCustomers;
-  var names = isDay ? (s2.agingConfig.bucketNames || s2GetBucketNames()) : ['1年以内','1-2年','2-3年','3年以上'];
+  const names = isFirst ? yearNames(state.yearLimit) : isDay ? priorNames() : yearNames(s2.yearLimit);
+  const sourceNames = isFirst ? [] : priorNames();
+  const keys = isFirst ? historyKeys() : [];
   var n = names.length, groups = [], headers = [], numericStart = 3;
   function group(label, cols) { groups.push({label:label, start:headers.length, end:headers.length + cols.length - 1}); headers = headers.concat(cols); }
   group('客商信息', ['客商编码','客商名称','科目编码']);
   if (isFirst) {
-    group('历史余额及发生额', [state.periods.y2.label+'期初余额',state.periods.y2.label+'借方发生额',state.periods.y2.label+'贷方发生额',state.periods.y1.label+'借方发生额',state.periods.y1.label+'贷方发生额']);
+    const history = [state.periods[keys[0]].label + '期初余额'];
+    keys.slice(0,-1).forEach(k => {
+      const label = state.periods[k].label;
+      history.push(label + '借方发生额',label + '贷方发生额');
+    });
+    group('历史余额及发生额', history);
   } else {
-    group('上年账龄表', ['期末余额'].concat(names));
+    group('上年账龄表', ['期末余额'].concat(sourceNames));
   }
   var currentStart = headers.length;
   group('本年发生额', isDay ? names.map(function(name){ return name+'借方'; }).concat(['贷方发生额']) : ['借方发生额','贷方发生额']);
@@ -4027,14 +3983,24 @@ function exportSingleSheet(kind) {
     put(0,row,c.code || ''); put(1,row,c.name || ''); put(2,row,c.accountCode || '');
     var base=[], credit;
     if (isFirst) {
-      var y2=c.y2||{}, y1=c.y1||{}, y0=c.y0||{};
-      [y2.openingBalance,y2.debit,y2.credit,y1.debit,y1.credit,y0.debit,y0.credit].forEach(function(v,i){put(3+i,row,num(v));});
-      credit = ref(5)+'+'+ref(7)+'+'+ref(9);
-      base=[ref(3),ref(4),ref(6),ref(8)]; // oldest to newest
+      put(3,row,num((c[keys[0]] || {}).openingBalance));
+      const credits = [];
+      base.push(ref(3));
+      keys.forEach((key,i) => {
+        const period = c[key] || {}, col = 4 + 2*i;
+        put(col,row,num(period.debit));
+        put(col+1,row,num(period.credit));
+        base.push(ref(col));
+        credits.push(ref(col+1));
+      });
+      credit = credits.join('+');
       if (result.hasBookBalance) put(bookCol,row,result.bookBalance);
     } else {
       var a=c.aging || null, current=isDay?(c.detail||{}):(c.current||{});
-      if (a) { put(3,row,num(a.closingBalance)); for(var j=0;j<n;j++) put(4+j,row,num(isDay?(a.buckets||[])[j]:a[['under1y','y1to2','y2to3','over3y'][j]])); }
+      if (a) {
+        put(3,row,num(a.closingBalance));
+        sourceNames.forEach((_,i) => put(4+i,row,num(isDay ? a.buckets[i] : a['bucket'+i])));
+      }
       if (isDay) {
         var debitBuckets=names.map(function(){return 0;}), entries=current.entries||[], date=new Date(s2.baseDate);
         if (entries.length) entries.forEach(function(e){if(e.debit>0){var days=Math.max(0,Math.floor((date-e.dateObj)/86400000));debitBuckets[s2GetBucketByDays(days)]+=e.debit;}});
@@ -4048,7 +4014,9 @@ function exportSingleSheet(kind) {
       } else {
         if (c.current) { put(currentStart,row,num(current.debit));put(currentStart+1,row,num(current.credit)); }
         credit=ref(currentStart+1);
-        base=['('+ref(6)+'+'+ref(7)+')',ref(5),ref(4),ref(currentStart)];
+        const priorRefs = sourceNames.map((_,i) => ref(4+i));
+        base = rollYears(priorRefs,ref(currentStart),n-1,(x,y) => x ? x+'+'+y : y,'')
+          .reverse().map(expr => expr ? '('+expr+')' : '0');
       }
       if(result.matched) put(bookCol,row,result.bookBalance);
     }
@@ -4059,7 +4027,7 @@ function exportSingleSheet(kind) {
       if(older.length) remain='MAX(0,('+credit+')-('+older.join('+')+'))';
       var expr='IF('+remain+'>0,('+base[k]+')-MIN(('+base[k]+'),'+remain+'),('+base[k]+'))';
       if (!isFirst && !isDay && !c.aging) expr = k === n-1 ? 'MAX(0,'+ref(currentStart)+'-'+ref(currentStart+1)+')' : '0';
-      var v=isDay ? result.bucketValues[n-1-k] : [result.over3years,result.years2to3,result.years1to2,result.under1year][k];
+      var v=result.bucketValues[n-1-k];
       formula(col,row,expr,v);
       older.push('(('+base[k]+')-'+ref(col)+')');
     }
